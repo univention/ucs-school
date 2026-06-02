@@ -7,7 +7,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 import sys
-from distutils.version import LooseVersion
+
+import apt_pkg
 
 from univention.appcenter.actions import get_action
 from univention.appcenter.app_cache import Apps
@@ -38,7 +39,8 @@ except KeyError:
     print('App "{}" is not installed on Primary Directory Node.'.format(app_name))
     sys.exit(2)
 
-ret = LooseVersion(app.version) > LooseVersion(master_version)
+apt_pkg.init()
+ret = apt_pkg.version_compare(app.version, master_version) > 0
 
 if "-v" in sys.argv:
     print('Version of app "{}" on this host: "{}"'.format(app_name, app.version))

@@ -4,6 +4,7 @@ Priority: optional
 Maintainer: Univention GmbH <packages@univention.de>
 Build-Depends:
  debhelper-compat (= 13),
+ python3-apt,
  ucslint,
  univention-config-dev,
  univention-join-dev,
@@ -33,6 +34,7 @@ Pre-Depends:
  univention-config,
 Depends:
  makepasswd,
+ python3-apt,
  python3-univention,
  python3-univention-lib,
  shell-ucs-school (>= 5.0.38),
@@ -90,6 +92,7 @@ Conflicts:
  ucs-school-s4-branch-site,
  ucs-school-ucc-integration,
 Depends:
+ python3-apt,
  python3-ucsschool-lib,
  python3-univention,
  python3-univention-lib,
@@ -160,6 +163,7 @@ Pre-Depends:
  univention-config,
 Depends:
  makepasswd,
+ python3-apt,
  python3-ucsschool-lib,
  python3-univention,
  python3-univention-lib,
@@ -229,6 +233,7 @@ Conflicts:
  ucs-school-s4-branch-site,
  ucs-school-ucc-integration,
 Depends:
+ python3-apt,
  python3-ucsschool-lib,
  shell-ucs-school (>= 5.0.38),
  univention-config,
@@ -258,6 +263,7 @@ Conflicts:
  libitalc-dev,
  ucs-school-ucc-integration,
 Depends:
+ python3-apt,
  python3-ucsschool-lib,
  shell-ucs-school (>= 5.0.38),
  univention-config,

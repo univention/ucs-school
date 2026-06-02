@@ -20,13 +20,14 @@ try:
 except ImportError:
     _HAS_TYPING = False
 
-from distutils.version import LooseVersion
-
+import apt_pkg
 from ldap.filter import filter_format
 
 import univention.admin
 from univention.config_registry import ConfigRegistry, handler_set
 from univention.lib.package_manager import PackageManager
+
+apt_pkg.init()
 
 log = None  # type: Optional[logging.Logger]
 ucr = None  # type: Optional[ConfigRegistry]
@@ -320,8 +321,6 @@ def determine_app_version(primary_node_app_version, package_manager):
     log.info("Checking app version dependencies...")
     result_app_version = primary_node_app_version
     errata_package = package_manager.get_package("univention-errata-level")
-    errata_loose_version = LooseVersion(errata_package.installed.version)
-    primary_node_app_loose_version = LooseVersion(primary_node_app_version)
     # Order by which requirements will be checked:
     requirements = OrderedDict(
         (
@@ -334,9 +333,10 @@ def determine_app_version(primary_node_app_version, package_manager):
         "4.4 v9": "4.4 v8",
     }
     for app_version, requirement in requirements.items():
-        if primary_node_app_loose_version >= LooseVersion(
-            app_version
-        ) and errata_loose_version < LooseVersion(requirement):
+        if (
+            apt_pkg.version_compare(primary_node_app_version, app_version) >= 0
+            and apt_pkg.version_compare(errata_package.installed.version, requirement) < 0
+        ):
             result_app_version = replacements[app_version]
             log.warning(
                 "Current errata level (%r) to low for UCS@school version %r, installing %r instead.",
@@ -370,8 +370,9 @@ def install_veyon_app(options, roles_pkg_list):  # type: (Any, List[str]) -> Non
     app_infos = json.loads(result.stdout)
     for app_entry in app_infos.get("installed", []):
         app_name, app_version = app_entry.split("=", 1)
-        if app_name == "ucsschool" and LooseVersion(app_version) < LooseVersion(
-            MINIMUM_UCSSCHOOL_VERSION_FOR_VEYON
+        if (
+            app_name == "ucsschool"
+            and apt_pkg.version_compare(app_version, MINIMUM_UCSSCHOOL_VERSION_FOR_VEYON) < 0
         ):
             log.info(
                 "Not installing 'UCS@school Veyon Proxy' app on local system with UCS@school version "
