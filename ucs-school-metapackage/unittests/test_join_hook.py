@@ -4,9 +4,9 @@
 # SPDX-FileCopyrightText: 2020-2026 Univention GmbH
 # SPDX-License-Identifier: AGPL-3.0-only
 
-import imp
-import os.path
+import importlib.util
 import sys
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, List, NamedTuple, Optional  # noqa: F401
 
 import pytest
@@ -90,10 +90,20 @@ def import_mock(name, *args):
 
 
 @pytest.fixture(scope="session")
-def join_hook_module():  # type: () -> JoinHookModule
-    info = imp.find_module(JOIN_HOOK_FILE[:-3], [os.path.dirname(os.path.dirname(__file__))])
+def join_hook_module():
+    module_name = JOIN_HOOK_FILE[:-3]
+    module_path = Path(__file__).resolve().parent.parent / JOIN_HOOK_FILE
+
+    spec = importlib.util.spec_from_file_location(module_name, module_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load module {module_name!r} from {module_path}")
+
+    module = importlib.util.module_from_spec(spec)
+
     with mock.patch(mock_import_func, side_effect=import_mock):
-        return imp.load_module(JOIN_HOOK_FILE[:-3], *info)
+        spec.loader.exec_module(module)
+
+    return module
 
 
 def role_id(roles):  # type: (List[str]) -> str
