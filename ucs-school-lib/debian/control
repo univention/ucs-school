@@ -6,6 +6,7 @@ Build-Depends:
  debhelper-compat (= 13),
  dh-python,
  python3-all,
+ python3-six,
  ucslint,
  univention-unittests,
  univention-config-dev,
