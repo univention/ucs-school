@@ -30,10 +30,8 @@ override_dh_auto_build: apidoc
 	dh_auto_build
 
 override_dh_installsystemd:
-	dh_installsystemd
-	# FIXME: dh_installsystemd: Package 'ucs-school-import' does not install unit 'ucs-school-celery.service'.
-	# dh_installsystemd --name ucs-school-import-celery-worker ucs-school-celery.service
-	mv debian/ucs-school-celery/lib/systemd/system/ucs-school-celery.service debian/ucs-school-celery/lib/systemd/system/ucs-school-import-celery-worker.service
+	dh_installsystemd --package ucs-school-import-http-api
+	dh_installsystemd --package ucs-school-celery --name ucs-school-import-celery-worker
 
 override_dh_fixperms:
 	dh_fixperms
@@ -49,10 +47,6 @@ override_dh_auto_clean:
 	$(MAKE) -C $(APIDOC_BASE_DIR) clean
 	$(MAKE) -C $(PLANTUML_DIR) clean
 	$(RM) $(APIDOCSRC_DIR)/python/*
-
-override_dh_installdeb:
-	dh_installdeb
-	sed -i 's/ucs-school-celery\.service/ucs-school-import-celery-worker.service/g' debian/ucs-school-celery.postinst.debhelper  debian/ucs-school-celery.postrm.debhelper  debian/ucs-school-celery.preinst.debhelper  debian/ucs-school-celery.prerm.debhelper debian/ucs-school-celery/DEBIAN/postinst  debian/ucs-school-celery/DEBIAN/postrm  debian/ucs-school-celery/DEBIAN/preinst  debian/ucs-school-celery/DEBIAN/prerm
 
 override_dh_auto_test:
 	dh_auto_test
