@@ -8,11 +8,11 @@
 
 """Loader for Python based hooks."""
 
-import imp
 import importlib
 import inspect
 import logging
 import os.path
+import sys
 from collections import defaultdict
 from os import listdir
 from typing import (  # noqa: F401
@@ -102,19 +102,22 @@ class PyHooksLoader(object):
                 "Searching for hooks of type %r in: %s...", self.base_class_name, self.base_dir
             )
             self._hook_classes[self.base_class_name] = []
+
             if self._filter_func:
                 filter_func = self._filter_func
             else:
                 filter_func = lambda x: True  # noqa: E731
+
             for filename in listdir(self.base_dir):
-                if filename.endswith(".py") and os.path.isfile(os.path.join(self.base_dir, filename)):
-                    info = None
-                    try:
-                        info = imp.find_module(filename[:-3], [self.base_dir])
-                        a_class = self._load_hook_class(filename[:-3], info, self.base_class)
-                    finally:
-                        if info and isinstance(info, tuple) and info[0] is not None:
-                            info[0].close()
+                module_path = os.path.join(self.base_dir, filename)
+
+                if filename.endswith(".py") and os.path.isfile(module_path):
+                    a_class = self._load_hook_class(
+                        filename[:-3],
+                        module_path,
+                        self.base_class,
+                    )
+
                     if a_class:
                         if filter_func(a_class):
                             self._hook_classes[self.base_class_name].append(a_class)
@@ -124,10 +127,12 @@ class PyHooksLoader(object):
                                 a_class.__name__,
                                 filter_func.__name__,
                             )
+
             self.logger.info(
                 "Found hook classes: %s",
                 ", ".join(c.__name__ for c in self._hook_classes[self.base_class_name]),
             )
+
         return self._hook_classes[self.base_class_name]
 
     def get_hook_objects(self, *args, **kwargs):
@@ -194,13 +199,25 @@ class PyHooksLoader(object):
         return self._pyhook_obj_cache
 
     @staticmethod
-    def _load_hook_class(module_name, info, super_class):
-        # type: (str, Tuple[IO, str, Tuple[str, str, int]], Type[PyHookTV]) -> Optional[Type[PyHookTV]]
+    def _load_hook_class(module_name, module_path, super_class):
+        # type: (str, str, Type[PyHookTV]) -> Optional[Type[PyHookTV]]
         try:
-            res = imp.load_module(module_name, *info)
+            spec = importlib.util.spec_from_file_location(module_name, module_path)
+            if spec is None or spec.loader is None:
+                raise ImportError(f"Cannot create module spec for {module_name!r} from {module_path!r}")
+
+            res = importlib.util.module_from_spec(spec)
+
+            sys.modules[module_name] = res
+
+            spec.loader.exec_module(res)
+
         except (ImportError, NameError) as exc:
-            logging.getLogger(__name__).exception("Loading modul %r (%r): %s", module_name, info[1], exc)
+            logging.getLogger(__name__).exception(
+                "Loading module %r (%r): %s", module_name, module_path, exc
+            )
             return None
+
         for thing in dir(res):
             candidate = getattr(res, thing)
             if (
@@ -209,6 +226,7 @@ class PyHooksLoader(object):
                 and candidate is not super_class
             ):
                 return candidate
+
         return None
 
     @staticmethod
