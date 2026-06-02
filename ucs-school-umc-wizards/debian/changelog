@@ -1,3 +1,10 @@
+ucs-school-umc-wizards (15.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Wed, 08 Jul 2026 14:39:55 +0200
+
 ucs-school-umc-wizards (14.0.0) unstable; urgency=medium
 
   * feat: the user grid and the legal guardian / legal ward selection show the

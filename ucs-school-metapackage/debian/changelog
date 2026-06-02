@@ -1,3 +1,10 @@
+ucs-school-metapackage (18.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Tue, 01 Dec 2026 16:05:05 +0100
+
 ucs-school-metapackage (17.1.1) unstable; urgency=medium
 
   * Bug #55403: add the Kerberos SPN of Keycloak on Replica Directory Nodes

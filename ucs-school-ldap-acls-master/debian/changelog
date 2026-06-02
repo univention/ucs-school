@@ -1,3 +1,10 @@
+ucs-school-ldap-acls-master (21.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Tue, 02 Jun 2026 09:20:48 +0200
+
 ucs-school-ldap-acls-master (20.0.0) unstable; urgency=medium
 
   * Bug #56913 fix: allow teachers to reset passwords if account is locked

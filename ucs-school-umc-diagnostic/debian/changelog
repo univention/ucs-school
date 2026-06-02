@@ -1,3 +1,10 @@
+ucs-school-umc-diagnostic (4.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Thu, 20 Aug 2026 08:42:56 +0200
+
 ucs-school-umc-diagnostic (3.0.2) unstable; urgency=medium
 
   * Bug #59604: fix traceback in diagnostic module 908 when an admins-*

@@ -1,3 +1,10 @@
+univention-management-console-module-selective-udm (11.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Tue, 02 Jun 2026 09:20:50 +0200
+
 univention-management-console-module-selective-udm (10.0.0) unstable; urgency=medium
 
   * UCS@school 5.2

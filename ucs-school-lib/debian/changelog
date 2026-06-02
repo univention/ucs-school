@@ -1,3 +1,10 @@
+ucs-school-lib (16.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Sat, 18 Jul 2026 22:37:20 +0200
+
 ucs-school-lib (15.3.1) unstable; urgency=medium
 
   * Bug #59576: remove a school's users before its OU. This relocates

@@ -1,3 +1,10 @@
+ucs-school-umc-computerroom (15.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Tue, 01 Dec 2026 16:05:05 +0100
+
 ucs-school-umc-computerroom (14.0.5) unstable; urgency=medium
 
   * Bug #60161: Show the screenshot in the tooltip of the "Watch" link

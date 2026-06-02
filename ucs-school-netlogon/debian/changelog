@@ -1,3 +1,10 @@
+ucs-school-netlogon (12.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Tue, 15 Dec 2026 16:17:41 +0100
+
 ucs-school-netlogon (11.0.1) unstable; urgency=medium
 
   * fix: run a .cmd or .bat logon script through cmd.exe and resolve a relative

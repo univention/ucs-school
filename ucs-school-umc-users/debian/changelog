@@ -1,3 +1,10 @@
+ucs-school-umc-users (18.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Wed, 08 Jul 2026 14:39:54 +0200
+
 ucs-school-umc-users (17.1.0) unstable; urgency=medium
 
   * feat: fetch mailPrimaryAddress in the password grid query so the user

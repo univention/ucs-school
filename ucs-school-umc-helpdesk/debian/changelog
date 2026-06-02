@@ -1,3 +1,10 @@
+ucs-school-umc-helpdesk (18.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Tue, 02 Jun 2026 09:20:51 +0200
+
 ucs-school-umc-helpdesk (17.0.0) unstable; urgency=medium
 
   * UCS@school 5.2

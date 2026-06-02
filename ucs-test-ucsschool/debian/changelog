@@ -1,3 +1,10 @@
+ucs-test-ucsschool (9.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Tue, 15 Dec 2026 16:17:41 +0100
+
 ucs-test-ucsschool (8.0.69) unstable; urgency=medium
 
   * Bug #56873: add 90_ucsschool/290_netlogon_shortcuts_mode, which checks that

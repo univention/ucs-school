@@ -1,3 +1,10 @@
+ucs-school-umc-import (5.0.0) unstable; urgency=medium
+
+  * UCS@school 5.3 version bump
+    Issue univention/dev/education/ucsschool#1597
+
+ -- Florian Best <best@univention.de>  Tue, 02 Jun 2026 09:20:51 +0200
+
 ucs-school-umc-import (4.2.0) unstable; urgency=medium
 
   * feat: add legal guardian to UMC user import
