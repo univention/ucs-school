@@ -10,8 +10,12 @@ Django settings file that gets its content from
 /etc/ucsschool-import/settings.py
 """
 
-import imp
+from importlib.util import module_from_spec, spec_from_file_location
 
-info = imp.find_module("settings", ["/etc/ucsschool-import"])
-res = imp.load_module("settings", *info)
-globals().update({k: v for k, v in res.__dict__.items() if k == k.upper()})
+settings_path = "/etc/ucsschool-import/settings.py"
+
+spec = spec_from_file_location("settings", settings_path)
+res = module_from_spec(spec)
+spec.loader.exec_module(res)
+
+globals().update({k: v for k, v in res.__dict__.items() if k.isupper()})
