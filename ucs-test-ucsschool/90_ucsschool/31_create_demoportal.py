@@ -7,7 +7,7 @@
 ## packages:
 ##   - ucs-school-singleserver
 
-import imp
+import importlib.util
 import os
 
 import pytest
@@ -41,9 +41,12 @@ class SchoolMock:
 @pytest.fixture(scope="module")
 def create_demoportal_module():
     module_name = os.path.basename(SCRIPT_PATH)[:-3]
-    module_path = os.path.dirname(SCRIPT_PATH)
-    info = imp.find_module(module_name, [module_path])
-    return imp.load_module(module_name, *info)
+
+    spec = importlib.util.spec_from_file_location(module_name, SCRIPT_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    return module
 
 
 @pytest.fixture(scope="module")

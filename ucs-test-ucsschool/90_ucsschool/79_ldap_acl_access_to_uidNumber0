@@ -12,7 +12,7 @@
 
 from __future__ import print_function
 
-import imp
+import importlib.util
 import sys
 
 import ldap.filter
@@ -21,7 +21,11 @@ import univention.admin.uldap
 from univention.testing.strings import random_name
 from univention.testing.utils import get_ldap_connection
 
-ucshacklib = imp.load_source('ucshacklib', '/usr/share/ucs-test/10_ldap/90_acl_access_to_uidNumber0')
+_module_path = '/usr/share/ucs-test/10_ldap/90_acl_access_to_uidNumber0'
+
+spec = importlib.util.spec_from_file_location('ucshacklib', _module_path)
+ucshacklib = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ucshacklib)
 
 PASSWORD = 'univention'
 
