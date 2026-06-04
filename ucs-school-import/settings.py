@@ -14,6 +14,7 @@ import logging
 import os
 import re
 import stat
+from pathlib import Path
 
 from django.conf import global_settings
 
@@ -126,9 +127,9 @@ AUTHENTICATION_BACKENDS = ["ucsschool.http_api.auth_backend.UASImportPAMBackend"
 
 TIME_ZONE = ucr.get("ucsschool/import/http_api/TIME_ZONE")
 if not TIME_ZONE:
-    with open("/etc/timezone") as fp:
-        TIME_ZONE = fp.read().strip()
-    if not re.match(r"\w+/\w+", TIME_ZONE):
+    try:
+        TIME_ZONE = Path("/etc/localtime").resolve().relative_to("/usr/share/zoneinfo").as_posix()
+    except Exception:
         TIME_ZONE = "Europe/Berlin"
 
 LANGUAGE_CODE = "en-us"
