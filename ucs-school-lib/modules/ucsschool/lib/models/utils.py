@@ -24,7 +24,7 @@ from typing import IO, Any, Dict, List, Optional, Sequence, Tuple, Union  # noqa
 import apt
 import colorlog
 import lazy_object_proxy
-import ruamel.yaml
+from ruamel.yaml import YAML
 from six import string_types
 
 import univention.debug as ud
@@ -64,7 +64,7 @@ def _load_logging_config(
     path=LOGGING_CONFIG_PATH,
 ):  # type: (Optional[str]) -> Dict[str, Dict[str, str]]
     with open(path) as fp:
-        config = ruamel.yaml.load(fp, ruamel.yaml.RoundTripLoader)
+        config = YAML(typ="rt").load(fp)
     return config
 
 
@@ -692,7 +692,7 @@ def stopped_notifier(strict=True):  # type: (Optional[bool]) -> None
 
 def _write_logging_config(path=LOGGING_CONFIG_PATH):  # type: (Optional[str]) -> None
     with open(path, "w") as fp:
-        ruamel.yaml.dump(
+        YAML(typ="rt").dump(
             {
                 "date": str(LOG_DATETIME_FORMAT),
                 "cmdline": collections.OrderedDict(CMDLINE_LOG_FORMATS),
@@ -700,7 +700,6 @@ def _write_logging_config(path=LOGGING_CONFIG_PATH):  # type: (Optional[str]) ->
                 "file": collections.OrderedDict(FILE_LOG_FORMATS),
             },
             fp,
-            ruamel.yaml.RoundTripDumper,
             indent=4,
         )
 
