@@ -21,7 +21,7 @@ copyright = "2025-{}, Univention GmbH".format(date.today().year)
 author = ""
 
 # The full version, including alpha/beta/rc tags
-release = "5.2"
+release = "5.3"
 
 html_show_copyright = True
 language = "de"

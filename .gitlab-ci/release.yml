@@ -11,14 +11,14 @@ include:
       changelog_link: "https://docs.software-univention.de/ucsschool-changelog/latest/en/index.html"
       mail_recipient: "app-announcement@univention.de"
       chat_destination: "#product-announcements"
-      ucs_base_version: "5.2"
+      ucs_base_version: "5.3"
       release_tag_constraint: '\d.\d+v\d+'
       app_staging_version: "999.0.0-staging"
       release_text_file: "release_text.txt"
   - component: $CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-package@2.16.1
     inputs:
-      ucs_base_version: "5.2"
-      scope: "ucs-school-5.2"
+      ucs_base_version: "5.3"
+      scope: "ucs-school-5.3"
       additional_upload_needs:
         - parse-advisories
         - create_app_version

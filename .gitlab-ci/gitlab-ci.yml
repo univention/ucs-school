@@ -77,11 +77,11 @@ integration_tests:
         paths:
           - "*/**/debian/changelog"
           - "appcenter/*/**"
-        compare_to: "5.2"
+        compare_to: "5.3"
       when: manual
       allow_failure: False
   variables:
-    TARGET_VERSION: "5.2-7"
+    TARGET_VERSION: "5.3-0"
     OPENSTACK_CFG_FILE: ".gitlab-ci/branch_tests.cfg"
   script:
     - mkdir results

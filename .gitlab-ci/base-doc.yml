@@ -14,7 +14,7 @@ stages:
   stage: build
   image: $SPHINX_BASE
   variables:
-    DOC_TARGET_VERSION: "5.2"
+    DOC_TARGET_VERSION: "5.3"
     CHANGELOG_TARGET_VERSION: $APP_VERSION
     language: "de"
   needs:

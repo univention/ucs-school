@@ -106,7 +106,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--component", default=os.environ.get("APP_COMPONENT_ID"))
-    parser.add_argument("--ucs-version", default=os.environ.get("APP_UCS_VERSION", "5.2"))
+    parser.add_argument("--ucs-version", default=os.environ.get("APP_UCS_VERSION", "5.3"))
     parser.add_argument(
         "--app-version",
         default=os.environ.get("APP_VERSION", ""),
