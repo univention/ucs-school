@@ -1,0 +1,11 @@
+product: ucsschool
+release: "5.3"
+released:
+version: [0]
+scope: ucs_5.3-0-ucs-school-5.3
+src: ucs-school-umc-wizards
+fix: 15.0.0
+bugs:
+  notes:
+    en: Version bump for the |UCSUAS| 5.3 release.
+    de: Versionsanhebung für das |UCSUAS| 5.3 Release.
