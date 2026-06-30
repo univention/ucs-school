@@ -280,7 +280,7 @@ def activate_hook(request: Any, tmp_path: pathlib.Path) -> Generator[None, None,
     hook_path = pathlib.Path("/usr/share/ucs-school-import/pyhooks/lusd_class_level_hook.py")
     hook_path_source = pathlib.Path("/usr/share/ucs-school-import-lusd/hooks/lusd_class_level_hook.py")
     try:
-        hook_path.replace(tmp_path / "lusd_class_level_hook.py")
+        shutil.move(str(hook_path), tmp_path / "lusd_class_level_hook.py")
     except FileNotFoundError:
         pass
     if request.param == "with_hook":
@@ -294,7 +294,7 @@ def activate_hook(request: Any, tmp_path: pathlib.Path) -> Generator[None, None,
     if request.param == "with_hook":
         hook_path.unlink()
     try:
-        (tmp_path / "lusd_class_level_hook.py").replace(hook_path)
+        shutil.move(str(tmp_path / "lusd_class_level_hook.py"), hook_path)
     except FileNotFoundError:
         pass
 
