@@ -1,0 +1,1 @@
+mv_conffile /etc/univention/templates/files/etc/gunicorn.d/ucs-school-import /etc/univention/templates/files/etc/gunicorn.d/ucs-school-import.py 21.0.0~

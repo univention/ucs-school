@@ -9,7 +9,7 @@ Type: file
 File: etc/default/celery-worker-ucsschool-import
 
 Type: file
-File: etc/gunicorn.d/ucs-school-import
+File: etc/gunicorn.d/ucs-school-import.py
 
 Type: file
 File: etc/logrotate.d/ucs-school-import-worker-logscripts
