@@ -6,7 +6,11 @@ Build-Depends:
  debhelper (>= 9),
  dh-python,
  python3-all,
+ pybuild-plugin-pyproject,
+ python3-all,
  python3-setuptools,
+ python3-wheel,
+ python3-hatchling,
 Standards-Version: 3.9.6
 Homepage: https://github.com/cnobile2012/django-pam
 

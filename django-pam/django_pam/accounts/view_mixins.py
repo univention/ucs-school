@@ -12,10 +12,10 @@ import logging
 
 from django.http import JsonResponse
 
-log = logging.getLogger("django_pam.accounts.views")
+log = logging.getLogger('django_pam.accounts.views')
 
 
-class JSONResponseMixin(object):
+class JSONResponseMixin:
     """
     A mixin that can be used to render a JSON response.
     """
@@ -45,8 +45,11 @@ class JSONResponseMixin(object):
         # -- can be serialized as JSON.
         return context
 
+    def is_ajax(self):
+        return self.request.headers.get('x-requested-with') == 'XMLHttpRequest'
 
-class AjaxableResponseMixin(object):
+
+class AjaxableResponseMixin:
     """
     Mixin to add AJAX support to a form. Must be used with an object-based
     FormView (e.g. CreateView)
@@ -62,9 +65,9 @@ class AjaxableResponseMixin(object):
         :type form: Django's form object.
         :rtype: Result from Django's ``form_valid`` or a JSON string.
         """
-        response = super(AjaxableResponseMixin, self).form_invalid(form)
+        response = super().form_invalid(form)
 
-        if self.request.is_ajax():
+        if self.is_ajax():
             return JsonResponse(form.errors, status=422)
         else:
             return response
@@ -81,9 +84,9 @@ class AjaxableResponseMixin(object):
         # We make sure to call the parent's form_valid() method because
         # it might do some processing (in the case of CreateView, it will
         # call form.save() for example).
-        response = super(AjaxableResponseMixin, self).form_valid(form)
+        response = super().form_valid(form)
 
-        if self.request.is_ajax():
+        if self.is_ajax():
             return JsonResponse(self.get_data(**{}))
         else:
             return response
@@ -96,5 +99,8 @@ class AjaxableResponseMixin(object):
         :type context: dict
         :rtype: dict -- Updated context
         """
-        context.update({"pk": self.object.pk})
+        context.update({'pk': self.object.pk})
         return context
+
+    def is_ajax(self):
+        return self.request.headers.get('x-requested-with') == 'XMLHttpRequest'

@@ -1,0 +1,63 @@
+# -*- coding: utf-8 -*-
+#
+# pyproject.toml
+#
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+testpaths = ["django_pam/auth/tests", "django_pam.accounts/tests"]
+
+[build-system]
+requires = ["hatchling", "wheel"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["django_pam", "README.rst", "LICENSE.txt"]
+exclude = [".gitignore", ".github/**", "example_site/**", "**/tests/**"]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["django_pam"]
+exclude = [".gitignore", ".github/**", "example_site/**", "**/tests/**"]
+
+[project]
+name = "django-pam"
+version = "3.0.1"
+description = "Django PAM authentication backend implementation."
+readme = "README.rst"
+authors = [
+  {name = "Carl J. Nobile", email = "carl.nobile@gmail.com"},
+]
+maintainers = [
+  {name = "Carl J. Nobile", email = "carl.nobile@gmail.com"},
+]
+license = "MIT"
+license-files = ["LICEN[CS]E*"]
+dependencies = [
+  "python-pam",
+]
+keywords = ["Django", "PAM"]
+requires-python = ">= 3.8"
+classifiers = [
+  # How mature is this project? Common values are
+  #   3 - Alpha
+  #   4 - Beta
+  #   5 - Production/Stable
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "License :: OSI Approved :: MIT License",
+  "Environment :: Web Environment",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
+
+[project.urls]
+Homepage = "https://github.com/cnobile2012/django-pam"
+Issues = "https://github.com/cnobile2012/django-pam/issues"

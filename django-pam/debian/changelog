@@ -1,3 +1,9 @@
+django-pam (3.0.1A-ucs5.3-0) unstable; urgency=medium
+
+  * update to django-pam 3.0.1
+
+ -- Florian Best <best@univention.de>  Fri, 03 Jul 2026 00:59:25 +0200
+
 django-pam (2.0.1A-ucs5.2-0) unstable; urgency=medium
 
   * UCS@school 5.2
