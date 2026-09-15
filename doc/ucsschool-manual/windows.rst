@@ -204,6 +204,97 @@ werden. Nach der Änderung müssen die Dienste ``samba`` und
    $ service univention-directory-listener restart
 
 
+.. _school-windows-desktop-mode:
+
+Verknüpfungen ohne VBScript
+===========================
+
+Die benutzerspezifischen Netlogon-Skripte sind in VBScript geschrieben.
+VBScript wurde von Microsoft als veraltet markiert und wird in zukünftigen
+Windows-Versionen nicht mehr standardmäßig zur Verfügung stehen.
+
+Als Alternative können die Verknüpfungen auf dem Desktop der Benutzer direkt
+auf dem Dateiserver erzeugt werden. |UCSUAS| legt sie dann in einem
+Verzeichnis pro Benutzer in der *NETLOGON*-Freigabe ab, aus dem ein
+Batch-Skript sie bei der Anmeldung auf den lokalen Desktop kopiert:
+
+.. code-block:: console
+
+   $ ucr set ucsschool/userlogon/windows/mode=shortcuts \
+       'ucsschool/netlogon/ucs-school-netlogon-user-logonscripts/script=user\ucs-school-desktop-shortcuts.cmd' \
+       ucsschool/netlogon/windowStyle=0
+   $ univention-directory-listener-ctrl resync ucs-school-user-logonscript
+
+Die zweite Variable ersetzt das benutzerspezifische VBScript durch das
+Batch-Skript :file:`ucs-school-desktop-shortcuts.cmd`, das für alle Benutzer
+identisch ist. Es liegt neben den Verzeichnissen, die es ausliest, und wird
+dort bei der Installation des Pakets abgelegt.
+
+Die dritte Variable blendet das Fenster der Eingabeaufforderung aus, in dem das
+Batch-Skript sonst bei jeder Anmeldung sichtbar abläuft.
+
+Die Verknüpfungen liegen in der *NETLOGON*-Freigabe und nicht in der
+Heimatfreigabe, da das Heimatverzeichnis eines Benutzers erst bei dessen erster
+Anmeldung angelegt wird (:envvar:`homedir/create`). Die Verknüpfungen eines neu
+angelegten Benutzers könnten dort also nicht rechtzeitig erzeugt werden. Das
+Verzeichnis eines Benutzers ist, wie das VBScript daneben, für alle Benutzer
+der Domäne lesbar.
+
+Der Desktop der Benutzer bleibt in diesem Modus lokal. Eine Umleitung des
+Desktops in die Heimatfreigabe (*Ordnerumleitung*) wäre ebenfalls möglich,
+hätte aber zur Folge, dass der Desktop bei einer Anmeldung mit
+zwischengespeicherten Anmeldedaten oder bei einem Ausfall des Dateiservers
+nicht verfügbar ist.
+
+Die Symbole der Verknüpfungen werden bei der Anmeldung nach
+:file:`C:\\Users\\Public\\ucsschool\\icons` kopiert. Windows löst das Symbol einer
+:file:`*.URL`-Datei nur über einen lokalen absoluten Pfad auf und ignoriert
+einen UNC-Pfad, auch wenn dieser erreichbar ist.
+
+Die Verknüpfungen werden als :file:`*.URL`-Dateien angelegt, die im Explorer
+als *Internetverknüpfung* geführt werden. Eine :file:`*.LNK`-Datei ist nicht
+möglich, da Windows das Ziel einer solchen Verknüpfung aus Shell-Objekten des
+Netzwerkanbieters liest, die sich nicht auf dem Server erzeugen lassen.
+
+Angelegt werden in diesem Modus nur die Verknüpfungen zu den Freigaben des
+Benutzers, im Ordner aus :envvar:`ucsschool/userlogon/shares_foldername`, sowie
+die Verknüpfung zur |UCSUMC| für Lehrkräfte
+(:envvar:`ucsschool/userlogon/create_teacher_umc_link`). Alles weitere, das das
+Netlogon-Skript auf dem Client erledigt, wird über Gruppenrichtlinien
+konfiguriert:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 4 6
+
+   * - Netlogon-Skript
+     - Gruppenrichtlinie
+
+   * - Laufwerksverbindungen
+       (:envvar:`ucsschool/userlogon/create_drive_mappings`)
+     - :menuselection:`Benutzerkonfiguration --> Einstellungen -->
+       Windows-Einstellungen --> Laufwerkszuordnungen`
+
+   * - Verzeichnis der persönlichen Dateien
+       (:envvar:`ucsschool/userlogon/myshares/enabled`)
+     - Ordnerumleitung *Dokumente* und *Bilder*
+
+   * - Verknüpfung zum Univention Portal
+       (:envvar:`ucsschool/userlogon/create_ucs_portal_link`)
+     - :menuselection:`Benutzerkonfiguration --> Einstellungen -->
+       Windows-Einstellungen --> Verknüpfungen`
+
+Symbole für den Ordner und die Verknüpfungen
+(:envvar:`ucsschool/userlogon/shares_folder_icon`,
+:envvar:`ucsschool/userlogon/other_links_icon`) werden ebenfalls nicht gesetzt.
+
+.. note::
+
+   Das Verzeichnis mit den Verknüpfungen auf dem Desktop wird bei jeder
+   Anmeldung mit dem Verzeichnis in der *NETLOGON*-Freigabe abgeglichen.
+   Dateien, die Benutzer dort ablegen, werden dabei entfernt. Andere Dateien
+   auf dem Desktop sind nicht betroffen.
+
 .. _school-windows-veyon:
 
 Computerraumüberwachung in |UCSUAS| mit Veyon
