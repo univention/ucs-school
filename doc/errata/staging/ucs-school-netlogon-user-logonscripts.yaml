@@ -1,0 +1,37 @@
+product: ucsschool
+release: "5.2"
+released:
+version: [0]
+scope: ucs_5.2-0-ucs-school-5.2
+src: ucs-school-netlogon-user-logonscripts
+fix: 17.1.0
+bugs:
+  56873:
+    en: >
+      The shortcuts on the Windows desktop of a user can now be created on the
+      file server instead of by the per-user :spelling:ignore:`VBScript` in the
+      netlogon share, which Microsoft has deprecated. The new mode is enabled
+      with :spelling:ignore:`ucsschool/userlogon/windows/mode=shortcuts` and
+      writes the shortcuts, as :spelling:ignore:`*.URL` files, into a per user
+      directory in the netlogon share. A single batch script copies
+      them from there to the local desktop at logon, so the desktop stays
+      available during a cached logon. The new mode creates the shortcuts to
+      the shares of a user and the link to the Univention Management Console
+      for teachers; drive mappings, the redirection of the personal folders
+      and the link to the Univention Portal are configured through group
+      policies instead.
+    de: >
+      Die Verknüpfungen auf dem Windows-Desktop eines Benutzers können nun auf
+      dem Dateiserver erzeugt werden, anstatt durch das benutzerspezifische
+      :spelling:ignore:`VBScript` in der Netlogon-Freigabe, welches von
+      Microsoft als veraltet markiert wurde. Der neue Modus wird mit
+      :spelling:ignore:`ucsschool/userlogon/windows/mode=shortcuts` aktiviert
+      und legt die Verknüpfungen als :spelling:ignore:`*.URL`-Dateien in einem
+      Verzeichnis pro Benutzer in der Netlogon-Freigabe ab. Ein
+      einzelnes Batch-Skript kopiert sie von dort bei der Anmeldung auf den
+      lokalen Desktop, sodass der Desktop auch bei einer Anmeldung mit
+      zwischengespeicherten Anmeldedaten verfügbar bleibt. Der neue Modus legt
+      die Verknüpfungen zu den Freigaben des Benutzers und die Verknüpfung zur
+      Univention Management Console für Lehrkräfte an; Laufwerksverbindungen,
+      die Umleitung der persönlichen Ordner und die Verknüpfung zum Univention
+      Portal werden stattdessen über Gruppenrichtlinien konfiguriert.

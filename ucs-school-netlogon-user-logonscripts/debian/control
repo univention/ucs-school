@@ -8,6 +8,7 @@ Build-Depends:
  python3-all,
  ucslint,
  univention-config-dev,
+ univention-unittests,
  univention-join-dev,
  imagemagick
 Standards-Version: 3.8.2
@@ -19,7 +20,7 @@ Breaks:
  ucs-school-lib (<< 12.2.28),
 Depends:
  shell-univention-lib,
- ucs-school-netlogon,
+ ucs-school-netlogon (>= 11.0.1),
  univention-config,
  univention-config-registry,
  univention-directory-listener,

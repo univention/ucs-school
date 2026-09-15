@@ -1,0 +1,134 @@
+# Univention UCS@school
+#
+# SPDX-FileCopyrightText: 2026 Univention GmbH
+# SPDX-License-Identifier: AGPL-3.0-only
+
+"""
+Creation of the Windows desktop shortcuts of a user on the file server.
+
+Instead of generating a per user VBScript that a Windows client runs at logon,
+the shortcuts are written into a per user directory in the netlogon share, next
+to the scripts the netlogon mode generates. A fixed batch script,
+:file:`ucs-school-desktop-shortcuts.cmd`, copies them from there to the local
+desktop at logon.
+
+The netlogon share is used rather than the home share of the user, because the
+home directory is only created at the first logon (:envvar:`homedir/create`),
+so the shortcuts of a new user would never be written in time. The per user
+directory is readable by every domain user, exactly like the per user VBScript
+next to it.
+
+The desktop deliberately stays local: redirecting it into the home share would
+make it unavailable during a cached logon or while the file server is down.
+
+Shortcuts are written as ``.url`` files. A ``.lnk`` file cannot be used: the
+shell takes the target of a ``.lnk`` from a shell item ID list of the network
+provider, which cannot be generated without the client.
+
+Only the shortcuts to the shares of a user and the link to the UMC are created.
+Everything the netlogon script does beyond that needs a script on the client
+and is left to a group policy.
+
+See the UCR variable :envvar:`ucsschool/userlogon/windows/mode`.
+"""
+
+import os
+import shutil
+from typing import Dict, Optional  # noqa: F401
+
+URL_SUFFIX = ".URL"
+
+# Windows reads .url files in the ANSI code page of the client unless they
+# carry a UTF-16 BOM, which mangles any non-ASCII share name.
+UTF16_BOM = "﻿"
+
+# Percent escapes in a file: URL are decoded in the ANSI code page of the
+# client, so only characters that would change the meaning of the URL are
+# escaped. Everything else is written as it is and read back from the BOM.
+URL_ESCAPES = {"%": "%25", "#": "%23", "?": "%3F", " ": "%20"}
+
+DIR_MODE = 0o755
+FILE_MODE = 0o644
+
+
+def unc_to_file_url(unc_path):  # type: (str) -> str
+    """
+    Convert ``\\\\server\\share`` into the ``file:`` URL of a ``.url`` shortcut.
+
+    :param unc_path: str: UNC path of a share
+    :return: str: file URL pointing at the same share
+    """
+    path = "".join(URL_ESCAPES.get(char, char) for char in unc_path.lstrip("\\"))
+    return "file://///" + path.replace("\\", "/")
+
+
+class DesktopArtifacts(object):
+    """Writes the shortcuts of a user into the directory copied to their desktop."""
+
+    def __init__(self, logger, shares_folder_name="Eigene Shares", create_shortcuts=True):
+        self.log = logger
+        self.shares_folder_name = shares_folder_name.translate(str.maketrans("", "", r'\/:*?"<>|'))
+        self.create_shortcuts = create_shortcuts
+
+    def write(self, user_dir, links, url_links):
+        # type: (str, Dict[str, str], Dict[str, Optional[Dict[str, str]]]) -> None
+        """
+        (Re)create the desktop shortcuts of one user.
+
+        :param user_dir: str: directory of the user in the netlogon share
+        :param links: dict: share name -> server name
+        :param url_links: dict: file name -> {"url": ..., "icon": ...} or None
+        """
+        self._mkdir(user_dir)
+        for name, link in url_links.items():
+            path = os.path.join(user_dir, name + URL_SUFFIX)
+            if link:
+                self._write_url(path, link["url"], link.get("icon"))
+            elif os.path.exists(path):
+                os.remove(path)
+
+        if not self.create_shortcuts:
+            return
+
+        shares_folder = os.path.join(user_dir, self.shares_folder_name)
+        self._mkdir(shares_folder)
+        self._prune(shares_folder)
+
+        for share, server in links.items():
+            self._write_url(
+                os.path.join(shares_folder, share + URL_SUFFIX),
+                unc_to_file_url("\\\\{}\\{}".format(server, share)),
+                None,
+            )
+        self.log.info("wrote %d desktop shortcuts to %r", len(links), shares_folder)
+
+    def remove(self, user_dir):  # type: (str) -> None
+        """Remove the shortcuts of a user that no longer exists."""
+        if os.path.isdir(user_dir):
+            self.log.info("deleting desktop shortcuts %s...", user_dir)
+            shutil.rmtree(user_dir)
+
+    def _mkdir(self, path):
+        if not os.path.isdir(path):
+            os.makedirs(path, DIR_MODE)
+
+    def _prune(self, shares_folder):
+        """Remove the shortcuts of a previous run, leaving other files alone."""
+        for name in os.listdir(shares_folder):
+            if not name.upper().endswith(URL_SUFFIX):
+                continue
+            path = os.path.join(shares_folder, name)
+            try:
+                os.remove(path)
+            except EnvironmentError as exc:
+                self.log.error("failed to remove %r: %s", path, exc)
+                raise
+
+    def _write_url(self, path, url, icon_file):
+        content = ["[InternetShortcut]", "URL={}".format(url)]
+        if icon_file:
+            content.extend(["IconFile={}".format(icon_file), "IconIndex=0"])
+        data = (UTF16_BOM + "\r\n".join(content) + "\r\n").encode("utf-16-le")
+        with open(path, "wb") as fp:
+            fp.write(data)
+        os.chmod(path, FILE_MODE)

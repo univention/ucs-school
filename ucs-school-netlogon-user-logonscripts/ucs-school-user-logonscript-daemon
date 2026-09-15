@@ -20,17 +20,28 @@ import stat
 import sys
 import time
 import traceback
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Dict, Optional  # noqa: F401
 
 import ldap
 from ldap.filter import filter_format
 
 import univention.uldap
 from ucsschool.netlogon import SqliteQueue
+from ucsschool.netlogon.desktop import DesktopArtifacts
 from univention.config_registry import ConfigRegistry
 
 if TYPE_CHECKING:
     from univention.uldap import access
+
+# Windows resolves the IconFile of a .url only from a local absolute path. A
+# UNC path is ignored even when it is reachable, and environment variables are
+# not expanded, so the batch script copies the icons out of the netlogon share
+# to this fixed directory, which a logged on user may write to.
+CLIENT_ICON_DIR = r"C:\Users\Public\ucsschool\icons"
+
+WINDOWS_MODE_NETLOGON = "netlogon"
+WINDOWS_MODE_SHORTCUTS = "shortcuts"
+WINDOWS_MODES = (WINDOWS_MODE_NETLOGON, WINDOWS_MODE_SHORTCUTS)
 
 
 class Log(object):
@@ -106,7 +117,9 @@ class QueueHandler:
         self.wait_until = None
         self.fix_win10_icon_offset = self.ucr.is_true("ucsschool/userlogon/fix-win10-icon-offset", True)
 
-        for path in self.template_paths.values():
+        for name, path in self.template_paths.items():
+            if name == "main" and self.windows_mode == WINDOWS_MODE_SHORTCUTS:
+                continue
             if not os.path.exists(path):
                 Log.error("missing template file %r.", path)
                 sys.exit(1)
@@ -371,17 +384,32 @@ class QueueHandler:
             res += 'CreateShareShortcut "{}","{}"\n'.format(server, share)
         return res
 
-    def generate_teacher_umc_link_snippet(self, dn):
+    def is_teacher(self, dn):  # type: (str) -> bool
         try:
-            is_teacher = bool(self.lo.search(base=dn, scope="base", filter=self.filterTeacher)[0])
+            return bool(self.lo.search(base=dn, scope="base", filter=self.filterTeacher)[0])
         except (ldap.NO_SUCH_OBJECT, IndexError):
-            is_teacher = False
-        if is_teacher:
+            return False
+
+    def generate_teacher_umc_link_snippet(self, dn):
+        if self.is_teacher(dn):
             return "CreateTeacherUmcLink\n"
         return ""
 
     def generate_ucs_portal_link_snippet(self, dn):
         return "CreateUcsPortalLink\n"
+
+    def get_url_links(self, dn):  # type: (str) -> Dict[str, Optional[Dict[str, str]]]
+        """
+        Collect the ``.URL`` shortcuts of a user. A value of None marks a
+        shortcut that has to be removed if it still exists.
+        """
+        url_links = {"Univention Management Console": None}
+        if self.create_teacher_umc_link and self.is_teacher(dn):
+            url_links["Univention Management Console"] = {
+                "url": self.umcLink,
+                "icon": "{}\\univention-management-console.ico".format(CLIENT_ICON_DIR),
+            }
+        return url_links
 
     def generate_windows_link_script(self, links, mappings, dn):
         """
@@ -476,6 +504,7 @@ class QueueHandler:
                 if os.path.exists(vbs_path):
                     Log.info("deleting netlogon script {}...".format(vbs_path))
                     os.remove(vbs_path)
+                self.desktop_artifacts.remove(os.path.join(path, unchecked_uid))
             return
 
         uid = new.get("uid", [b"$"])[0].decode("UTF-8")
@@ -551,8 +580,13 @@ class QueueHandler:
 
         Log.debug("user links %s", links)
 
-        # create logon script for Windows systems
-        self.write_windows_link_skripts(dn, uid, links, mappings)
+        # create shortcuts for Windows systems
+        if self.windows_mode == WINDOWS_MODE_SHORTCUTS:
+            url_links = self.get_url_links(dn)
+            for path in self.get_script_path():
+                self.desktop_artifacts.write(os.path.join(path, uid), links, url_links)
+        else:
+            self.write_windows_link_skripts(dn, uid, links, mappings)
 
         # create logon script for OSX systems
         if self.ucr.is_true("ucsschool/userlogon/mac"):
@@ -684,6 +718,34 @@ class QueueHandler:
             "main": "/usr/share/ucs-school-netlogon-user-logonscripts/net-logon-script.vbs",
             "mac_script": "/usr/share/ucs-school-netlogon-user-logonscripts/mac_script",
         }
+
+        self.windows_mode = self.ucr.get("ucsschool/userlogon/windows/mode", WINDOWS_MODE_NETLOGON)
+        self.windows_mode = self.windows_mode.strip().lower()
+        if self.windows_mode not in WINDOWS_MODES:
+            Log.error(
+                "UCR variable ucsschool/userlogon/windows/mode contains an invalid value (%r). Using "
+                "default of %r.",
+                self.windows_mode,
+                WINDOWS_MODE_NETLOGON,
+            )
+            self.windows_mode = WINDOWS_MODE_NETLOGON
+        Log.debug("windows_mode = %s", self.windows_mode)
+        if (
+            self.windows_mode == WINDOWS_MODE_SHORTCUTS
+            and self.ucr.is_true("ucsschool/userlogon/mac")
+            and self.desktop_folder_name_macos == self.desktop_folder_name
+        ):
+            Log.warning(
+                "the macOS shortcuts are written to %r on the desktop, the Windows shortcuts are "
+                "copied there by the logon script - set ucsschool/userlogon/mac/foldername to a "
+                "different value to keep them apart",
+                self.desktop_folder_name,
+            )
+        self.desktop_artifacts = DesktopArtifacts(
+            Log,
+            shares_folder_name=self.desktop_folder_name,
+            create_shortcuts=self.create_shortcuts,
+        )
 
         value = self.ucr.get("ucsschool/userlogon/daemon/check-interval", "").strip()
         if value:

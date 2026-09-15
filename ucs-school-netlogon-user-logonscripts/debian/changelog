@@ -1,3 +1,13 @@
+ucs-school-netlogon-user-logonscripts (17.1.0) unstable; urgency=medium
+
+  * feat: write the Windows desktop shortcuts into a per user directory in the
+    netlogon share instead of generating a VBScript, and copy them to the local
+    desktop with a single batch script, selected with the new UCR variable
+    ucsschool/userlogon/windows/mode
+    Issue univention/dev/education/ucsschool#1182
+
+ -- Jürn Brodersen <brodersen@univention.de>  Thu, 03 Sep 2026 13:40:00 +0200
+
 ucs-school-netlogon-user-logonscripts (17.0.1) unstable; urgency=medium
 
   * fix: exit daemon with code 13 on invalid LDAP credentials instead of

@@ -17,3 +17,4 @@ build:
 override_dh_auto_test:
 	dh_auto_test
 	ucslint
+	univention-unittests

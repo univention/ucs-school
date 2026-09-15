@@ -30,11 +30,9 @@ strip_path() {
     echo $1 | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s/\/*$//' | sed 's/\/*$//'
 }
 
-install_icons() {
+get_script_paths() {
     ucsschool_netlogon_path=$(strip_path $(univention-config-registry get "ucsschool/userlogon/netlogon/path"))
     samba_netlogon_path=$(strip_path $(univention-config-registry get "samba/share/netlogon/path"))
-    logon_scripts_path="/usr/share/ucs-school-netlogon-user-logonscripts/"
-
     script_paths=""
 
     if [ -n "$ucsschool_netlogon_path" ]; then {
@@ -48,16 +46,36 @@ install_icons() {
     }
     fi
 
-    for path in "${script_paths}"; do
+    echo "${script_paths}"
+}
+
+install_netlogon_files() {
+    logon_scripts_path="/usr/share/ucs-school-netlogon-user-logonscripts/"
+    for path in $(get_script_paths); do
         mkdir -p $path
         cp "$logon_scripts_path""univention-management-console.ico" "$path""/univention-management-console.ico"
         cp "$logon_scripts_path""/univention-portal.ico" "$path""/univention-portal.ico"
     done
 }
 
+install_desktop_shortcut_script() {
+    logon_scripts_path="/usr/share/ucs-school-netlogon-user-logonscripts"
+    # The batch script of ucsschool/userlogon/windows/mode=shortcuts is one
+    # script for all users and is installed next to the per user directories it
+    # reads, so it can locate them relative to itself.
+    for path in $(get_script_paths); do
+        mkdir -p "$path"
+        cp "$logon_scripts_path/ucs-school-desktop-shortcuts.cmd" "$path/"
+    done
+}
+
 # Install icons only on fresh install or on upgrade from version 16.0.5
 if [ "$1" = configure ] || ( [ -z "$2" ] || dpkg --compare-versions "$2" lt-nl 16.0.6 ); then
-    install_icons
+    install_netlogon_files
+fi
+
+if [ "$1" = configure ]; then
+    install_desktop_shortcut_script
 fi
 
 

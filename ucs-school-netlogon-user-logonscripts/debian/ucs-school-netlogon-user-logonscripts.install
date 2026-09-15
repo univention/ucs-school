@@ -1,4 +1,5 @@
 ucs-school-user-logonscript-daemon usr/share/ucs-school-netlogon-user-logonscripts/
+ucs-school-desktop-shortcuts.cmd usr/share/ucs-school-netlogon-user-logonscripts/
 ucs-school-user-logonscript.py usr/lib/univention-directory-listener/system/
 univention-management-console.ico usr/share/ucs-school-netlogon-user-logonscripts/
 univention-portal.ico usr/share/ucs-school-netlogon-user-logonscripts/

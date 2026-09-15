@@ -8,13 +8,13 @@ import sqlite3
 import stat
 from typing import Any, List, Optional, Tuple  # noqa: F401
 
-import univention.config_registry
-
 FN_NETLOGON_USER_QUEUE = "/var/spool/ucs-school-netlogon-user-logonscripts/user_queue.sqlite"
 
 
 def get_netlogon_path_list():
     if not get_netlogon_path_list.script_path:
+        import univention.config_registry
+
         ucr = univention.config_registry.ConfigRegistry()
         ucr.load()
         result = []
