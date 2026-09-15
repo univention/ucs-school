@@ -1,3 +1,12 @@
+ucs-school-netlogon (11.0.1) unstable; urgency=medium
+
+  * fix: run a .cmd or .bat logon script through cmd.exe and resolve a relative
+    path against the netlogon share, so that it is found at all and its output
+    reaches the log file, the way a .vbs script is already handled
+    Issue univention/dev/education/ucsschool#1182
+
+ -- Jürn Brodersen <brodersen@univention.de>  Tue, 15 Sep 2026 16:45:00 +0200
+
 ucs-school-netlogon (11.0.0) unstable; urgency=medium
 
   * UCS@school 5.2

@@ -1,0 +1,28 @@
+product: ucsschool
+release: "5.2"
+released:
+version: [0]
+scope: ucs_5.2-0-ucs-school-5.2
+src: ucs-school-netlogon
+fix: 11.0.1
+bugs:
+  56873:
+    en: >
+      A logon script registered through
+      :spelling:ignore:`ucsschool/netlogon/<package>/script` as a
+      :spelling:ignore:`*.cmd` or :spelling:ignore:`*.bat` file is now run
+      through :spelling:ignore:`cmd.exe`, and a relative path is resolved
+      against the netlogon share. Before, a relative path was passed on as it
+      was, which Windows could not find, and the output did not reach the log
+      file.
+      A :spelling:ignore:`*.vbs` script was already handled that way.
+    de: >
+      Ein Anmeldeskript, das über
+      :spelling:ignore:`ucsschool/netlogon/<Paketname>/script` als
+      :spelling:ignore:`*.cmd`- oder :spelling:ignore:`*.bat`-Datei
+      registriert wurde, wird nun über :spelling:ignore:`cmd.exe` ausgeführt,
+      ein relativer Pfad bezieht sich dabei auf die Netlogon-Freigabe.
+      Zuvor wurde ein relativer Pfad unverändert weitergereicht, den Windows
+      nicht finden konnte, und die Ausgabe landete nicht in der
+      Protokolldatei. Für ein
+      :spelling:ignore:`*.vbs`-Skript war dies bereits der Fall.

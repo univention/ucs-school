@@ -9,9 +9,11 @@
 
 from __future__ import print_function
 
+import ntpath
 import os
 import stat
 import sys
+from typing import TextIO
 
 logging = r">> %TEMP%\%USERNAME%-ucs-school-netlogon.log 2>&1"
 
@@ -37,11 +39,20 @@ def printHeader(fn):
     print(file=fn)
 
 
-def runCmd(script, fn, windowStyle, checkReturn):
+def run_cmd(script: str, fn: TextIO, window_style: str, check_return: bool) -> None:
+    # The client does not run logon scripts in the netlogon share, so a relative path is resolved there.
+    # WScript.Shell.Run does not interpret ">>", so cmd.exe has to perform the redirection into the log.
     print('printToLog logfile, "running %s"' % script, file=fn)
-    print('return = objShell.Run("%s %s", %s, true)' % (script, logging, windowStyle), file=fn)
+    if ntpath.isabs(script):
+        print('script = "%s"' % script, file=fn)
+    else:
+        print('script = objFSO.BuildPath(baseName, "%s")' % script, file=fn)
+    print(
+        'return = objShell.Run("cmd /c """ & script & """ %s", %s, true)' % (logging, window_style),
+        file=fn,
+    )
 
-    if checkReturn:
+    if check_return:
         print("if return <> 0  then", file=fn)
         print('    MsgBox "%s failed with error code: " & return' % script, file=fn)
         print("end if", file=fn)
@@ -50,21 +61,28 @@ def runCmd(script, fn, windowStyle, checkReturn):
     print(file=fn)
 
 
-def runVbs(script, fn, windowStyle, checkReturn, vbsInt, vbsOpts):
+def run_vbs(
+    script: str,
+    fn: TextIO,
+    window_style: str,
+    check_return: bool,
+    vbs_interpreter: str,
+    vbs_options: str,
+) -> None:
     print('printToLog logfile, "running %s"' % script, file=fn)
     print('script = objFSO.BuildPath(baseName, "%s")' % script, file=fn)
     print(
         'return = objShell.run("%s %s " & script & " %s", %s, true)'
         % (
-            vbsInt,
-            vbsOpts,
+            vbs_interpreter,
+            vbs_options,
             logging,
-            windowStyle,
+            window_style,
         ),
         file=fn,
     )
 
-    if checkReturn:
+    if check_return:
         print("if return <> 0  then", file=fn)
         print('    MsgBox "%s failed with error code: " & return' % script, file=fn)
         print("end if", file=fn)
@@ -144,9 +162,9 @@ def handler(configRegistry, changes):
             for key in sorted(scripts.keys(), key=int):
                 for script in scripts[key]:
                     if script.endswith((".cmd", ".bat")):
-                        runCmd(script, fn, windowStyle, checkReturn)
+                        run_cmd(script, fn, windowStyle, checkReturn)
                     elif script.endswith(".vbs"):
-                        runVbs(script, fn, windowStyle, checkReturn, vbsInt, vbsOpts)
+                        run_vbs(script, fn, windowStyle, checkReturn, vbsInt, vbsOpts)
                     else:
                         # hmm, do nothing
                         pass
