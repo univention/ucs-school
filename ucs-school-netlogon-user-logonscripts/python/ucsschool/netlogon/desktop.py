@@ -33,6 +33,7 @@ See the UCR variable :envvar:`ucsschool/userlogon/windows/mode`.
 """
 
 import os
+import re
 import shutil
 from typing import Dict, Optional  # noqa: F401
 
@@ -49,6 +50,19 @@ URL_ESCAPES = {"%": "%25", "#": "%23", "?": "%3F", " ": "%20"}
 
 DIR_MODE = 0o755
 FILE_MODE = 0o644
+
+
+def remove_disabled_links(
+    links: dict[str, str], disabled_share_links: dict[str, list[str]]
+) -> dict[str, str]:
+    """Drop the share links excluded by ``ucsschool/userlogon/disabled_share_links/<server>``."""
+    result: dict[str, str] = {}
+    for share, server in links.items():
+        patterns = disabled_share_links.get(server, [])
+        if "all" in patterns or any(re.match(pattern, share) for pattern in patterns):
+            continue
+        result[share] = server
+    return result
 
 
 def unc_to_file_url(unc_path):  # type: (str) -> str
