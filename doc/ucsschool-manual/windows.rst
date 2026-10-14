@@ -211,12 +211,16 @@ Verknüpfungen ohne VBScript
 
 Die benutzerspezifischen Netlogon-Skripte sind in VBScript geschrieben.
 VBScript wurde von Microsoft als veraltet markiert und wird in zukünftigen
-Windows-Versionen nicht mehr standardmäßig zur Verfügung stehen.
+Windows-Versionen nicht mehr standardmäßig zur Verfügung stehen. Der
+Netlogon-Modus (:envvar:`ucsschool/userlogon/windows/mode` mit dem Wert
+``netlogon``) und das benutzerspezifische VBScript sind deshalb abgekündigt und
+werden in einer zukünftigen Version von |UCSUAS| entfernt.
 
-Als Alternative können die Verknüpfungen auf dem Desktop der Benutzer direkt
-auf dem Dateiserver erzeugt werden. |UCSUAS| legt sie dann in einem
-Verzeichnis pro Benutzer in der *NETLOGON*-Freigabe ab, aus dem ein
-Batch-Skript sie bei der Anmeldung auf den lokalen Desktop kopiert:
+Als Alternative erzeugt |UCSUAS| die Verknüpfungen auf dem Desktop der Benutzer
+direkt auf dem Dateiserver. |UCSUAS| legt sie in einem Verzeichnis pro Benutzer
+in der *NETLOGON*-Freigabe ab, aus dem ein Batch-Skript sie bei der Anmeldung
+auf den lokalen Desktop kopiert. Aktivieren Sie diesen Modus mit den folgenden
+Befehlen:
 
 .. code-block:: console
 
@@ -227,41 +231,86 @@ Batch-Skript sie bei der Anmeldung auf den lokalen Desktop kopiert:
 
 Die zweite Variable ersetzt das benutzerspezifische VBScript durch das
 Batch-Skript :file:`ucs-school-desktop-shortcuts.cmd`, das für alle Benutzer
-identisch ist. Es liegt neben den Verzeichnissen, die es ausliest, und wird
-dort bei der Installation des Pakets abgelegt.
+identisch ist. Es liegt neben den Verzeichnissen, die es ausliest. Die
+Installation des Pakets legt es dort ab.
+
+Setzen Sie die ersten beiden Variablen immer gemeinsam. Die erste legt fest, was
+der Dateiserver erzeugt, die zweite, was der Windows-Client bei der Anmeldung
+ausführt. Passen sie nicht zusammen, erhalten die Clients keine oder veraltete
+Verknüpfungen. Der Dienst schreibt in diesem Fall beim Start eine Warnung in die
+Logdatei :file:`/var/log/univention/ucs-school-user-logonscript-daemon.log`.
+
+Wenn Sie das Verzeichnis der Netlogon-Skripte nachträglich ändern (siehe
+:ref:`school-windows-samba4netlogon`), legen Sie das Batch-Skript mit dem
+folgenden Befehl erneut dort ab:
+
+.. code-block:: console
+
+   $ dpkg-reconfigure ucs-school-netlogon-user-logonscripts
 
 Die dritte Variable blendet das Fenster der Eingabeaufforderung aus, in dem das
 Batch-Skript sonst bei jeder Anmeldung sichtbar abläuft.
 
 Die Verknüpfungen liegen in der *NETLOGON*-Freigabe und nicht in der
 Heimatfreigabe, da das Heimatverzeichnis eines Benutzers erst bei dessen erster
-Anmeldung angelegt wird (:envvar:`homedir/create`). Die Verknüpfungen eines neu
-angelegten Benutzers könnten dort also nicht rechtzeitig erzeugt werden. Das
-Verzeichnis eines Benutzers ist, wie das VBScript daneben, für alle Benutzer
-der Domäne lesbar.
+Anmeldung entsteht (:envvar:`homedir/create`). Für einen neu angelegten Benutzer
+kann |UCSUAS| die Verknüpfungen dort also nicht rechtzeitig erzeugen. Das
+Verzeichnis eines Benutzers ist, wie das benutzerspezifische VBScript im
+Netlogon-Modus, für alle Benutzer der Domäne lesbar.
 
 Der Desktop der Benutzer bleibt in diesem Modus lokal. Eine Umleitung des
-Desktops in die Heimatfreigabe (*Ordnerumleitung*) wäre ebenfalls möglich,
-hätte aber zur Folge, dass der Desktop bei einer Anmeldung mit
-zwischengespeicherten Anmeldedaten oder bei einem Ausfall des Dateiservers
-nicht verfügbar ist.
+Desktops in die Heimatfreigabe (*Ordnerumleitung*) ist ebenfalls möglich. Der
+Desktop ist dann aber bei einer Anmeldung mit zwischengespeicherten
+Anmeldedaten oder bei einem Ausfall des Dateiservers nicht verfügbar.
 
-Die Symbole der Verknüpfungen werden bei der Anmeldung nach
-:file:`C:\\Users\\Public\\ucsschool\\icons` kopiert. Windows löst das Symbol einer
+Das Batch-Skript kopiert die Symbole der Verknüpfungen bei der Anmeldung nach
+:file:`C:\\Users\\Public\\ucsschool\\icons`. Windows löst das Symbol einer
 :file:`*.URL`-Datei nur über einen lokalen absoluten Pfad auf und ignoriert
 einen UNC-Pfad, auch wenn dieser erreichbar ist.
 
-Die Verknüpfungen werden als :file:`*.URL`-Dateien angelegt, die im Explorer
-als *Internetverknüpfung* geführt werden. Eine :file:`*.LNK`-Datei ist nicht
+|UCSUAS| legt die Verknüpfungen als :file:`*.URL`-Dateien an, die der Explorer
+als *Internetverknüpfung* führt. Eine :file:`*.LNK`-Datei ist nicht
 möglich, da Windows das Ziel einer solchen Verknüpfung aus Shell-Objekten des
 Netzwerkanbieters liest, die sich nicht auf dem Server erzeugen lassen.
 
 Angelegt werden in diesem Modus nur die Verknüpfungen zu den Freigaben des
 Benutzers, im Ordner aus :envvar:`ucsschool/userlogon/shares_foldername`, sowie
 die Verknüpfung zur |UCSUMC| für Lehrkräfte
-(:envvar:`ucsschool/userlogon/create_teacher_umc_link`). Alles weitere, das das
-Netlogon-Skript auf dem Client erledigt, wird über Gruppenrichtlinien
-konfiguriert:
+(:envvar:`ucsschool/userlogon/create_teacher_umc_link`). Laufwerksverbindungen,
+die Umleitung der persönlichen Ordner und die Verknüpfungen zum Univention
+Portal und zum Heimatverzeichnis werden über Gruppenrichtlinien konfiguriert,
+siehe :ref:`school-windows-desktop-mode-gpo`.
+
+Symbole für den Ordner und die Verknüpfungen
+(:envvar:`ucsschool/userlogon/shares_folder_icon`,
+:envvar:`ucsschool/userlogon/other_links_icon`) werden ebenfalls nicht gesetzt.
+
+Wenn Sie :envvar:`ucsschool/userlogon/shares_foldername` ändern oder
+:envvar:`ucsschool/userlogon/create_shortcuts` auf ``false`` setzen, entfernt
+|UCSUAS| den bisherigen Ordner nur aus der *NETLOGON*-Freigabe. Auf den
+Desktops bleibt er mit den bisherigen Verknüpfungen erhalten, wie im
+Netlogon-Modus. Entfernen Sie den Ordner dort, zum Beispiel mit einer
+Gruppenrichtlinie, die den Ordner ``%USERPROFILE%\Desktop\ORDNERNAME`` löscht.
+Ersetzen Sie ``ORDNERNAME`` durch den bisherigen Namen des Ordners.
+
+.. note::
+
+   Das Batch-Skript spiegelt das Verzeichnis mit den Verknüpfungen bei jeder
+   Anmeldung aus der *NETLOGON*-Freigabe auf den Desktop und entfernt dabei
+   Dateien, die Benutzer dort ablegen. Andere Dateien auf dem Desktop sind nicht
+   betroffen.
+
+.. _school-windows-desktop-mode-gpo:
+
+Gruppenrichtlinien für Laufwerke, Ordner und Verknüpfungen
+----------------------------------------------------------
+
+Legen Sie die Gruppenrichtlinien auf einem Windows-Client der Domäne mit der
+*Gruppenrichtlinienverwaltung* aus den Remote Server Administration Tools (RSAT)
+als Domänen-Administrator an und verknüpfen Sie sie mit der OU der Schule. In einer Multi-Server-Umgebung muss dieser
+Windows-Client den |UCSPRIMARYDN| als Domänencontroller verwenden, siehe
+:ref:`school-windows-desktop-mode-gpo-multiserver`. Die Einstellungen ersetzen
+die folgenden Funktionen des Netlogon-Skripts:
 
 .. list-table::
    :header-rows: 1
@@ -270,30 +319,246 @@ konfiguriert:
    * - Netlogon-Skript
      - Gruppenrichtlinie
 
-   * - Laufwerksverbindungen
-       (:envvar:`ucsschool/userlogon/create_drive_mappings`)
+   * - Laufwerk der gemeinsamen Freigaben, z.B. ``M:`` für *Marktplatz*
+       (:envvar:`ucsschool/userlogon/commonshares/letter/Marktplatz`)
      - :menuselection:`Benutzerkonfiguration --> Einstellungen -->
-       Windows-Einstellungen --> Laufwerkszuordnungen`
+       Windows-Einstellungen --> Laufwerkszuordnungen`, Aktion *Ersetzen*,
+       Speicherort ``\\<Server>\Marktplatz``, Laufwerksbuchstabe ``M``,
+       Bezeichnung ``Marktplatz``. ``<Server>`` ist der Schulserver der
+       Schule, mit deren OU die Gruppenrichtlinie verknüpft ist
+       (:envvar:`ucsschool/userlogon/commonshares/server/Marktplatz`).
+
+   * - Laufwerk der Klassenfreigabe, standardmäßig ``K:``
+       (:envvar:`ucsschool/userlogon/classshareletter`)
+     - Eine Laufwerkszuordnung je Klasse mit Speicherort
+       ``\\<Server>\<Schule>-<Klasse>`` und der Zielgruppenadressierung
+       *Sicherheitsgruppe* ``<Schule>-<Klasse>``
 
    * - Verzeichnis der persönlichen Dateien
        (:envvar:`ucsschool/userlogon/myshares/enabled`)
-     - Ordnerumleitung *Dokumente* und *Bilder*
+     - :menuselection:`Benutzerkonfiguration --> Richtlinien -->
+       Windows-Einstellungen --> Ordnerumleitung`: *Dokumente* und *Bilder*
+       jeweils mit *Standard* und *An folgenden Pfad umleiten*, Stammpfad
+       ``%HOMESHARE%\Eigene Dateien`` für *Dokumente* und
+       ``%HOMESHARE%\Eigene Dateien\Eigene Bilder`` für *Bilder*
+       (:envvar:`ucsschool/userlogon/myshares/name`,
+       :envvar:`ucsschool/userlogon/mypictures/name`). Das sind dieselben
+       Ordner, die das Netlogon-Skript über das Laufwerk des
+       Heimatverzeichnisses setzt. Ist
+       :envvar:`ucsschool/userlogon/mysharespath` gesetzt, tragen Sie diesen
+       Pfad als Stammpfad ein.
 
    * - Verknüpfung zum Univention Portal
        (:envvar:`ucsschool/userlogon/create_ucs_portal_link`)
      - :menuselection:`Benutzerkonfiguration --> Einstellungen -->
-       Windows-Einstellungen --> Verknüpfungen`
+       Windows-Einstellungen --> Verknüpfungen`, Aktion *Ersetzen*, Name
+       ``Univention Portal``, Zieltyp *URL*, Speicherort *Desktop*, Ziel-URL
+       aus :envvar:`ucsschool/userlogon/portallink/link` auf dem Schulserver,
+       standardmäßig ``https://<Schulserver>.<Domäne>/``, Symboldateipfad
+       ``C:\Users\Public\ucsschool\icons\univention-portal.ico``. Das
+       Batch-Skript kopiert das Symbol bei der Anmeldung dorthin, da Windows
+       für diese Verknüpfung nur einen lokalen Pfad annimmt.
 
-Symbole für den Ordner und die Verknüpfungen
-(:envvar:`ucsschool/userlogon/shares_folder_icon`,
-:envvar:`ucsschool/userlogon/other_links_icon`) werden ebenfalls nicht gesetzt.
+   * - Verknüpfung zum Heimatverzeichnis
+       (:envvar:`ucsschool/userlogon/create_myfiles_link`)
+     - :menuselection:`Benutzerkonfiguration --> Einstellungen -->
+       Windows-Einstellungen --> Verknüpfungen`, Aktion *Ersetzen*, Name
+       ``Meine Dateien``, Zieltyp *Dateisystemobjekt*, Speicherort *Desktop*,
+       Zielpfad ``%HOMEDRIVE%%HOMEPATH%``. Anders als im Netlogon-Modus
+       liegt die Verknüpfung direkt auf dem Desktop und nicht im Ordner aus
+       :envvar:`ucsschool/userlogon/shares_foldername`.
+
+Die *Gruppenrichtlinienverwaltung* bietet das Symbol nur an, wenn die Datei
+auch auf dem Windows-Client liegt, auf dem Sie die Gruppenrichtlinie
+bearbeiten. Kopieren Sie die Symbole vorher aus der *NETLOGON*-Freigabe des
+|UCSPRIMARYDN| dorthin:
+
+.. code-block:: powershell
+
+   New-Item -ItemType Directory -Force -Path C:\Users\Public\ucsschool\icons
+   Copy-Item \\<Primary>\netlogon\user\*.ico C:\Users\Public\ucsschool\icons
+
+Aktivieren Sie bei jeder Laufwerkszuordnung und jeder Verknüpfung auf der
+Registerkarte *Gemeinsame Optionen* die Option *Element entfernen, wenn es nicht mehr
+angewendet wird*. Wird die Gruppenrichtlinie entfernt oder trifft die
+Zielgruppenadressierung nicht mehr zu, entfernt Windows das Laufwerk oder die
+Verknüpfung bei der nächsten Anmeldung. Die Option setzt die Aktion *Ersetzen*
+voraus.
+
+Bei der Ordnerumleitung darf die Option *Dem Benutzer exklusive Zugriffsrechte
+für Dokumente erteilen* nicht gesetzt sein, da die Berechtigungen der
+Heimatfreigabe von UCS verwaltet werden. Wählen Sie unter *Entfernen der
+Richtlinie* die Option *Ordner nach Entfernen der Richtlinie am neuen
+Speicherort belassen*. Gilt die Gruppenrichtlinie
+nicht mehr, zeigen die Ordner dann weiter auf die Heimatfreigabe, wie nach dem
+Abschalten der Umleitung im Netlogon-Modus. Mit der anderen Option kopiert
+Windows die Dateien bei der nächsten Anmeldung in das lokale Profil jedes
+Windows-Clients, an dem sich der Benutzer anmeldet. Legen Sie die
+Option fest, bevor Sie die Gruppenrichtlinie verknüpfen. Windows übernimmt sie
+nur, wenn es einen Ordner neu umleitet, etwa bei der ersten Anmeldung eines
+Benutzers oder nach einer Änderung des Pfads. Für bereits umgeleitete Ordner
+gilt eine spätere Änderung der Option nicht. Die Gruppenrichtlinienverwaltung warnt beim Speichern, dass
+der Pfad kein UNC-Pfad ist, da sie ``%HOMESHARE%`` nicht auflösen kann. Der
+Windows-Client löst die Variable bei der Anmeldung zur Heimatfreigabe des
+Benutzers auf.
+
+Legt Windows die Ordner bei der ersten Anmeldung eines Benutzers an, zeigt der
+Explorer sie mit den Windows-Namen *Dokumente* und *Bilder* an. Ordner, die
+bereits bestehen, zum Beispiel aus dem Netlogon-Modus, oder die bei einer
+geänderten Ordnerumleitung angelegt werden, behalten im Explorer ihre Namen,
+zum Beispiel *Eigene Dateien*. Die Pfade auf dem Dateiserver sind in beiden
+Fällen dieselben.
+
+Aktivieren Sie zusätzlich :menuselection:`Computerkonfiguration --> Richtlinien
+--> Administrative Vorlagen --> System --> Anmelden --> Beim Neustart des
+Computers und bei der Anmeldung immer auf das Netzwerk warten`. Ohne diese
+Einstellung wendet Windows eine geänderte Ordnerumleitung erst bei der
+übernächsten Anmeldung an.
+Auch mit dieser Einstellung liest Windows die Gruppenrichtlinien bei der
+Anmeldung aus einem lokalen Zwischenspeicher, den es im Hintergrund
+aktualisiert. Eine geänderte, neu verknüpfte oder entfernte Gruppenrichtlinie
+wirkt deshalb erst bei der Anmeldung nach dieser Aktualisierung.
+
+Aktivieren Sie außerdem :menuselection:`Benutzerkonfiguration --> Richtlinien
+--> Administrative Vorlagen --> System --> Ordnerumleitung --> Alle
+umgeleiteten Ordner nicht automatisch offline verfügbar machen`. Ohne diese Einstellung
+macht Windows die umgeleiteten Ordner auf jedem Windows-Client, an dem sich ein
+Benutzer anmeldet, offline verfügbar und speichert dort eine Kopie seiner
+Dateien. Die Einstellung verhindert nur neue Zuordnungen. Ordner, die Windows
+bereits offline verfügbar gemacht hat, bleiben im Offlinedateien-Cache des
+Windows-Clients.
 
 .. note::
 
-   Das Verzeichnis mit den Verknüpfungen auf dem Desktop wird bei jeder
-   Anmeldung mit dem Verzeichnis in der *NETLOGON*-Freigabe abgeglichen.
-   Dateien, die Benutzer dort ablegen, werden dabei entfernt. Andere Dateien
-   auf dem Desktop sind nicht betroffen.
+   Wurden Ordner bereits vorher umgeleitet, zum Beispiel in das
+   Heimatverzeichnis, bleiben nach einer Änderung der Ordnerumleitung zwei
+   Dinge zurück, da die Option *Den Inhalt von Dokumente an den neuen
+   Speicherort verschieben* nicht gesetzt ist:
+
+   * Die alten Ordner im Heimatverzeichnis, zum Beispiel :file:`My Pictures`.
+     Verschieben Sie Dateien darin bei Bedarf und entfernen Sie die Ordner.
+   * Die Offline-Kopien auf den Windows-Clients. Um den
+     Offlinedateien-Cache eines Windows-Clients zu leeren, setzen Sie dort den
+     Registrierungswert ``FormatDatabase`` (Typ ``REG_DWORD``, Wert ``1``)
+     unter
+     ``HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\CSC\Parameters``
+     und starten den Windows-Client neu. Das löscht alle Offline-Kopien auf
+     diesem Windows-Client, auch noch nicht synchronisierte Änderungen.
+
+Die Laufwerksbuchstaben dürfen sich nicht mit dem Laufwerk des
+Heimatverzeichnisses (:envvar:`samba/homedirletter`) überschneiden.
+
+Die Verknüpfungen der Gruppenrichtlinie dürfen nicht im Ordner aus
+:envvar:`ucsschool/userlogon/shares_foldername` liegen. Das Batch-Skript
+spiegelt diesen Ordner bei jeder Anmeldung aus der *NETLOGON*-Freigabe und
+entfernt dabei alle Dateien, die dort nicht liegen.
+
+.. _school-windows-desktop-mode-gpo-multiserver:
+
+Gruppenrichtlinien in einer Multi-Server-Umgebung bearbeiten
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In einer Multi-Server-Umgebung legen Sie Gruppenrichtlinien auf dem
+|UCSPRIMARYDN| an und bearbeiten sie dort. Die empfohlene Grundkonfiguration
+repliziert die *SYSVOL*-Freigabe nur vom |UCSPRIMARYDN| zu den Schulservern
+(``samba4/sysvol/sync/from_downstream=false`` und
+``samba4/sysvol/sync/from_upstream/delete=true``). Die Dateien einer
+Gruppenrichtlinie, die auf einem Schulserver angelegt wurde, löscht die nächste
+Synchronisation. Das Objekt der Gruppenrichtlinie bleibt dabei ohne
+Einstellungen bestehen.
+
+Ein Windows-Client der Schule erreicht den |UCSPRIMARYDN| nicht, da er seinen
+Schulserver als DNS-Server verwendet und die Schulserver sich nicht im DNS der
+Domäne als Domänencontroller eintragen. Die *Gruppenrichtlinienverwaltung*
+bietet auf einem solchen Client unter :menuselection:`Domänencontroller ändern`
+nur den Schulserver an. Verwenden Sie deshalb einen der folgenden
+Windows-Clients:
+
+* einen Verwaltungs-Client, der den |UCSPRIMARYDN| dauerhaft als DNS-Server
+  verwendet und über den |UCSPRIMARYDN| der Domäne beigetreten ist
+* einen Windows-Client der Schule, der für die Bearbeitung vorübergehend auf den
+  |UCSPRIMARYDN| umgestellt wird
+
+Installieren Sie für beide Varianten die *Gruppenrichtlinienverwaltung* (RSAT)
+auf dem Windows-Client:
+
+.. code-block:: powershell
+
+   Add-WindowsCapability -Online -Name Rsat.GroupPolicy.Management.Tools~~~~0.0.1.0
+
+Führen Sie die folgenden Befehle in einer PowerShell mit
+Administratorrechten aus.
+
+.. rubric:: Verwaltungs-Client einrichten
+
+#. Stellen Sie den DNS-Server des Windows-Clients auf den |UCSPRIMARYDN| um und
+   tragen Sie keinen Schulserver als DNS-Server ein:
+
+   .. code-block:: powershell
+
+      $i = (Get-NetAdapter | ? Status -eq 'Up').ifIndex
+      Set-DnsClient -InterfaceIndex $i -RegisterThisConnectionsAddress $false
+      Set-DnsClientServerAddress -InterfaceIndex $i -ServerAddresses <IP-Primary>
+
+#. Treten Sie der Domäne bei:
+
+   .. code-block:: powershell
+
+      Add-Computer -DomainName <Domäne> -Credential <Domäne>\Administrator -Restart
+
+#. Prüfen Sie nach dem Neustart, dass der Windows-Client den |UCSPRIMARYDN| als
+   Domänencontroller verwendet:
+
+   .. code-block:: powershell
+
+      nltest /dsgetdc:<Domäne>
+
+#. Öffnen Sie die *Gruppenrichtlinienverwaltung*, wählen Sie im Kontextmenü der
+   Domäne :menuselection:`Domänencontroller ändern` und wählen Sie den
+   |UCSPRIMARYDN|. Legen Sie die Gruppenrichtlinie an oder bearbeiten Sie sie
+   und verknüpfen Sie sie mit der OU der Schule.
+
+.. rubric:: Windows-Client der Schule vorübergehend umstellen
+
+#. Stellen Sie den DNS-Server des Windows-Clients auf den |UCSPRIMARYDN| um und
+   lassen Sie den Windows-Client den Domänencontroller neu suchen:
+
+   .. code-block:: powershell
+
+      $i = (Get-NetAdapter | ? Status -eq 'Up').ifIndex
+      Set-DnsClientServerAddress -InterfaceIndex $i -ServerAddresses <IP-Primary>
+      ipconfig /flushdns
+      nltest /dsgetdc:<Domäne> /force
+
+   Die Ausgabe von :command:`nltest` muss den |UCSPRIMARYDN| als
+   Domänencontroller nennen.
+
+#. Melden Sie sich als Domänen-Administrator an und bearbeiten Sie die
+   Gruppenrichtlinie wie beim Verwaltungs-Client mit
+   :menuselection:`Domänencontroller ändern` gegen den |UCSPRIMARYDN|.
+
+#. Stellen Sie den DNS-Server anschließend wieder auf den Schulserver zurück.
+   Bezieht der Windows-Client seine DNS-Einstellungen über DHCP, setzen Sie sie
+   zurück:
+
+   .. code-block:: powershell
+
+      Set-DnsClientServerAddress -InterfaceIndex $i -ResetServerAddresses
+      ipconfig /flushdns
+      nltest /dsgetdc:<Domäne> /force
+
+   Die Ausgabe von :command:`nltest` muss wieder den Schulserver nennen.
+
+.. caution::
+
+   Wählt die *Gruppenrichtlinienverwaltung* statt des |UCSPRIMARYDN| einen
+   |UCSBACKUPDN|, gehen die Dateien der Gruppenrichtlinie ebenfalls verloren, da
+   der |UCSPRIMARYDN| die *SYSVOL*-Freigabe nicht von anderen
+   Domänencontrollern übernimmt.
+
+Nach der nächsten Synchronisation liegen die Dateien der Gruppenrichtlinie
+auf den Schulservern unter
+:file:`/var/lib/samba/sysvol/{Domäne}/Policies/{GUID}/`.
 
 .. _school-windows-veyon:
 
