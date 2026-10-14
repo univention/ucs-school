@@ -7,7 +7,13 @@ import sys
 import pytest
 
 sys.path.insert(1, "python")
-from ucsschool.netlogon.desktop import DesktopArtifacts, unc_to_file_url  # noqa: E402
+from ucsschool.netlogon.desktop import (  # noqa: E402
+    DesktopArtifacts,
+    get_url_links,
+    parse_windows_mode,
+    remove_disabled_links,
+    unc_to_file_url,
+)
 
 LINKS = {"Marktplatz": "dc0", "1a": "dc0"}
 URL_LINKS = {
@@ -126,3 +132,36 @@ class TestUncToFileUrl:
     )
     def test_url_syntax_is_escaped(self, name, expected):
         assert unc_to_file_url("\\\\dc0\\" + name) == "file://///dc0/" + expected
+
+
+class TestParseWindowsMode:
+    @pytest.mark.parametrize("value", ["shortcuts", " Shortcuts\n"])
+    def test_value_is_normalized(self, value: str) -> None:
+        assert parse_windows_mode(value) == "shortcuts"
+
+    def test_unknown_value_is_rejected(self) -> None:
+        assert parse_windows_mode("vbs") is None
+
+
+class TestGetUrlLinks:
+    def test_umc_link_points_at_the_local_icon(self) -> None:
+        assert get_url_links("https://dc0.example.com/univention/management/") == URL_LINKS
+
+    def test_without_umc_link_the_shortcut_is_marked_for_removal(self) -> None:
+        assert get_url_links(None) == {"Univention Management Console": None}
+
+
+class TestRemoveDisabledLinks:
+    @pytest.mark.parametrize(
+        "disabled,expected",
+        [
+            ({}, LINKS),
+            ({"dc0": ["all"]}, {}),
+            ({"dc0": ["Markt"]}, {"1a": "dc0"}),
+            ({"dc1": ["all"]}, LINKS),
+        ],
+    )
+    def test_links_are_filtered_per_server(
+        self, disabled: dict[str, list[str]], expected: dict[str, str]
+    ) -> None:
+        assert remove_disabled_links(LINKS, disabled) == expected

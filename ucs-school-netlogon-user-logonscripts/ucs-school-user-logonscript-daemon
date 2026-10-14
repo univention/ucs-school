@@ -20,28 +20,25 @@ import stat
 import sys
 import time
 import traceback
-from typing import TYPE_CHECKING, Dict, Optional  # noqa: F401
+from typing import TYPE_CHECKING
 
 import ldap
 from ldap.filter import filter_format
 
 import univention.uldap
 from ucsschool.netlogon import SqliteQueue
-from ucsschool.netlogon.desktop import DesktopArtifacts, remove_disabled_links
+from ucsschool.netlogon.desktop import (
+    WINDOWS_MODE_NETLOGON,
+    WINDOWS_MODE_SHORTCUTS,
+    DesktopArtifacts,
+    get_url_links,
+    parse_windows_mode,
+    remove_disabled_links,
+)
 from univention.config_registry import ConfigRegistry
 
 if TYPE_CHECKING:
     from univention.uldap import access
-
-# Windows resolves the IconFile of a .url only from a local absolute path. A
-# UNC path is ignored even when it is reachable, and environment variables are
-# not expanded, so the batch script copies the icons out of the netlogon share
-# to this fixed directory, which a logged on user may write to.
-CLIENT_ICON_DIR = r"C:\Users\Public\ucsschool\icons"
-
-WINDOWS_MODE_NETLOGON = "netlogon"
-WINDOWS_MODE_SHORTCUTS = "shortcuts"
-WINDOWS_MODES = (WINDOWS_MODE_NETLOGON, WINDOWS_MODE_SHORTCUTS)
 
 
 class Log(object):
@@ -392,19 +389,6 @@ class QueueHandler:
     def generate_ucs_portal_link_snippet(self, dn):
         return "CreateUcsPortalLink\n"
 
-    def get_url_links(self, dn):  # type: (str) -> Dict[str, Optional[Dict[str, str]]]
-        """
-        Collect the ``.URL`` shortcuts of a user. A value of None marks a
-        shortcut that has to be removed if it still exists.
-        """
-        url_links = {"Univention Management Console": None}
-        if self.create_teacher_umc_link and self.is_teacher(dn):
-            url_links["Univention Management Console"] = {
-                "url": self.umcLink,
-                "icon": "{}\\univention-management-console.ico".format(CLIENT_ICON_DIR),
-            }
-        return url_links
-
     def generate_windows_link_script(self, links, mappings, dn):
         """
         Create windows user netlogon script.
@@ -576,7 +560,8 @@ class QueueHandler:
 
         # create shortcuts for Windows systems
         if self.windows_mode == WINDOWS_MODE_SHORTCUTS:
-            url_links = self.get_url_links(dn)
+            is_umc_user = self.create_teacher_umc_link and self.is_teacher(dn)
+            url_links = get_url_links(self.umcLink if is_umc_user else None)
             share_links = remove_disabled_links(links, self.get_disabled_share_links())
             for path in self.get_script_path():
                 self.desktop_artifacts.write(os.path.join(path, uid), share_links, url_links)
@@ -714,13 +699,13 @@ class QueueHandler:
             "mac_script": "/usr/share/ucs-school-netlogon-user-logonscripts/mac_script",
         }
 
-        self.windows_mode = self.ucr.get("ucsschool/userlogon/windows/mode", WINDOWS_MODE_NETLOGON)
-        self.windows_mode = self.windows_mode.strip().lower()
-        if self.windows_mode not in WINDOWS_MODES:
+        windows_mode = self.ucr.get("ucsschool/userlogon/windows/mode", WINDOWS_MODE_NETLOGON)
+        self.windows_mode = parse_windows_mode(windows_mode)
+        if self.windows_mode is None:
             Log.error(
                 "UCR variable ucsschool/userlogon/windows/mode contains an invalid value (%r). Using "
                 "default of %r.",
-                self.windows_mode,
+                windows_mode,
                 WINDOWS_MODE_NETLOGON,
             )
             self.windows_mode = WINDOWS_MODE_NETLOGON

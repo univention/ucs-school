@@ -51,6 +51,35 @@ URL_ESCAPES = {"%": "%25", "#": "%23", "?": "%3F", " ": "%20"}
 DIR_MODE = 0o755
 FILE_MODE = 0o644
 
+# Windows resolves the IconFile of a .url only from a local absolute path. A
+# UNC path is ignored even when it is reachable, and environment variables are
+# not expanded, so the batch script copies the icons out of the netlogon share
+# to this fixed directory, which a logged on user may write to.
+CLIENT_ICON_DIR = r"C:\Users\Public\ucsschool\icons"
+
+WINDOWS_MODE_NETLOGON = "netlogon"
+WINDOWS_MODE_SHORTCUTS = "shortcuts"
+WINDOWS_MODES = (WINDOWS_MODE_NETLOGON, WINDOWS_MODE_SHORTCUTS)
+
+UMC_LINK_NAME = "Univention Management Console"
+
+
+def parse_windows_mode(value: str) -> str | None:
+    """Normalize ``ucsschool/userlogon/windows/mode``, or return None if it is invalid."""
+    mode = value.strip().lower()
+    return mode if mode in WINDOWS_MODES else None
+
+
+def get_url_links(umc_link: str | None) -> dict[str, dict[str, str] | None]:
+    """
+    Collect the ``.URL`` shortcuts of a user, given the UMC URL if they get the link.
+    A value of None marks a shortcut that has to be removed if it still exists.
+    """
+    if not umc_link:
+        return {UMC_LINK_NAME: None}
+    icon = "{}\\univention-management-console.ico".format(CLIENT_ICON_DIR)
+    return {UMC_LINK_NAME: {"url": umc_link, "icon": icon}}
+
 
 def remove_disabled_links(
     links: dict[str, str], disabled_share_links: dict[str, list[str]]
