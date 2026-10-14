@@ -18,8 +18,14 @@ bugs:
       available during a cached logon. The new mode creates the shortcuts to
       the shares of a user and the link to the Univention Management Console
       for teachers; drive mappings, the redirection of the personal folders
-      and the link to the Univention Portal are configured through group
-      policies instead.
+      and the links to the Univention Portal and to the home directory are
+      configured through group policies instead.
+
+      The new mode is opt-in, the default remains
+      :spelling:ignore:`ucsschool/userlogon/windows/mode=netlogon`. The
+      netlogon mode and its per-user :spelling:ignore:`VBScript` are
+      deprecated and will be removed in a release one year after this
+      announcement.
     de: >
       Die Verknüpfungen auf dem Windows-Desktop eines Benutzers können nun auf
       dem Dateiserver erzeugt werden, anstatt durch das benutzerspezifische
@@ -33,5 +39,12 @@ bugs:
       zwischengespeicherten Anmeldedaten verfügbar bleibt. Der neue Modus legt
       die Verknüpfungen zu den Freigaben des Benutzers und die Verknüpfung zur
       Univention Management Console für Lehrkräfte an; Laufwerksverbindungen,
-      die Umleitung der persönlichen Ordner und die Verknüpfung zum Univention
-      Portal werden stattdessen über Gruppenrichtlinien konfiguriert.
+      die Umleitung der persönlichen Ordner und die Verknüpfungen zum
+      Univention Portal und zum Heimatverzeichnis werden stattdessen über
+      Gruppenrichtlinien konfiguriert.
+
+      Der neue Modus muss explizit aktiviert werden, die Voreinstellung bleibt
+      :spelling:ignore:`ucsschool/userlogon/windows/mode=netlogon`. Der
+      Netlogon-Modus und sein benutzerspezifisches :spelling:ignore:`VBScript`
+      sind abgekündigt und werden in einer Version ein Jahr nach dieser
+      Ankündigung entfernt.
