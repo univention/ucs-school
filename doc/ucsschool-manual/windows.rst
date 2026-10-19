@@ -273,17 +273,35 @@ als *Internetverknüpfung* führt. Eine :file:`*.LNK`-Datei ist nicht
 möglich, da Windows das Ziel einer solchen Verknüpfung aus Shell-Objekten des
 Netzwerkanbieters liest, die sich nicht auf dem Server erzeugen lassen.
 
-Angelegt werden in diesem Modus nur die Verknüpfungen zu den Freigaben des
-Benutzers, im Ordner aus :envvar:`ucsschool/userlogon/shares_foldername`, sowie
-die Verknüpfung zur |UCSUMC| für Lehrkräfte
-(:envvar:`ucsschool/userlogon/create_teacher_umc_link`). Laufwerksverbindungen,
-die Umleitung der persönlichen Ordner und die Verknüpfungen zum Univention
-Portal und zum Heimatverzeichnis werden über Gruppenrichtlinien konfiguriert,
-siehe :ref:`school-windows-desktop-mode-gpo`.
-
+In diesem Modus legt |UCSUAS| die Verknüpfungen zu den Freigaben des Benutzers
+im Ordner aus :envvar:`ucsschool/userlogon/shares_foldername` an, die
+Verknüpfung zur |UCSUMC| für Lehrkräfte
+(:envvar:`ucsschool/userlogon/create_teacher_umc_link`) und die
+Laufwerksverbindungen (:envvar:`ucsschool/userlogon/create_drive_mappings`).
 Symbole für den Ordner und die Verknüpfungen
 (:envvar:`ucsschool/userlogon/shares_folder_icon`,
-:envvar:`ucsschool/userlogon/other_links_icon`) werden ebenfalls nicht gesetzt.
+:envvar:`ucsschool/userlogon/other_links_icon`) setzt |UCSUAS| in diesem Modus
+nicht. Die Umleitung der persönlichen Ordner und die Verknüpfungen zum
+Univention Portal und zum Heimatverzeichnis konfigurieren Sie über
+Gruppenrichtlinien, siehe :ref:`school-windows-desktop-mode-gpo`.
+
+Die Laufwerksverbindungen sind dieselben wie im Netlogon-Modus: die gemeinsamen
+Freigaben mit Laufwerksbuchstaben, standardmäßig ``M:`` für *Marktplatz*
+(:envvar:`ucsschool/userlogon/commonshares/letter/Marktplatz`), und die
+Klassenfreigabe, standardmäßig ``K:``
+(:envvar:`ucsschool/userlogon/classshareletter`). Ist ein Benutzer in mehreren
+Klassen, wird das Laufwerk für eine der Klassen verbunden. Das Batch-Skript
+verbindet die Laufwerke bei jeder Anmeldung neu, daher zeigt ``K:`` nach dem
+Umbenennen einer Klasse beim Schuljahreswechsel auf die umbenannte Freigabe. Ein Schulserver
+verbindet nur Freigaben, die auf ihm selbst liegen
+(:envvar:`ucsschool/userlogon/shares/validservers`). Benutzer mehrerer Schulen
+erhalten so die Laufwerke der Schule, an deren Windows-Client sie sich anmelden.
+
+Die Laufwerksbuchstaben dürfen sich nicht mit dem Laufwerk des
+Heimatverzeichnisses (:envvar:`samba/homedirletter`) überschneiden. Entfernen
+Sie Laufwerkszuordnungen aus Gruppenrichtlinien, die dieselben Buchstaben
+verwenden, da sonst bei der Anmeldung zwei Zuordnungen um denselben Buchstaben
+konkurrieren.
 
 Wenn Sie :envvar:`ucsschool/userlogon/shares_foldername` ändern oder
 :envvar:`ucsschool/userlogon/create_shortcuts` auf ``false`` setzen, entfernt
@@ -302,8 +320,8 @@ Ersetzen Sie ``ORDNERNAME`` durch den bisherigen Namen des Ordners.
 
 .. _school-windows-desktop-mode-gpo:
 
-Gruppenrichtlinien für Laufwerke, Ordner und Verknüpfungen
-----------------------------------------------------------
+Gruppenrichtlinien für Ordner und Verknüpfungen
+-----------------------------------------------
 
 Legen Sie die Gruppenrichtlinien auf einem Windows-Client der Domäne mit der
 *Gruppenrichtlinienverwaltung* aus den Remote Server Administration Tools (RSAT)
@@ -318,21 +336,6 @@ die folgenden Funktionen des Netlogon-Skripts:
 
    * - Netlogon-Skript
      - Gruppenrichtlinie
-
-   * - Laufwerk der gemeinsamen Freigaben, z.B. ``M:`` für *Marktplatz*
-       (:envvar:`ucsschool/userlogon/commonshares/letter/Marktplatz`)
-     - :menuselection:`Benutzerkonfiguration --> Einstellungen -->
-       Windows-Einstellungen --> Laufwerkszuordnungen`, Aktion *Ersetzen*,
-       Speicherort ``\\<Server>\Marktplatz``, Laufwerksbuchstabe ``M``,
-       Bezeichnung ``Marktplatz``. ``<Server>`` ist der Schulserver der
-       Schule, mit deren OU die Gruppenrichtlinie verknüpft ist
-       (:envvar:`ucsschool/userlogon/commonshares/server/Marktplatz`).
-
-   * - Laufwerk der Klassenfreigabe, standardmäßig ``K:``
-       (:envvar:`ucsschool/userlogon/classshareletter`)
-     - Eine Laufwerkszuordnung je Klasse mit Speicherort
-       ``\\<Server>\<Schule>-<Klasse>`` und der Zielgruppenadressierung
-       *Sicherheitsgruppe* ``<Schule>-<Klasse>``
 
    * - Verzeichnis der persönlichen Dateien
        (:envvar:`ucsschool/userlogon/myshares/enabled`)
@@ -378,12 +381,10 @@ bearbeiten. Kopieren Sie die Symbole vorher aus der *NETLOGON*-Freigabe des
    New-Item -ItemType Directory -Force -Path C:\Users\Public\ucsschool\icons
    Copy-Item \\<Primary>\netlogon\user\*.ico C:\Users\Public\ucsschool\icons
 
-Aktivieren Sie bei jeder Laufwerkszuordnung und jeder Verknüpfung auf der
-Registerkarte *Gemeinsame Optionen* die Option *Element entfernen, wenn es nicht mehr
-angewendet wird*. Wird die Gruppenrichtlinie entfernt oder trifft die
-Zielgruppenadressierung nicht mehr zu, entfernt Windows das Laufwerk oder die
-Verknüpfung bei der nächsten Anmeldung. Die Option setzt die Aktion *Ersetzen*
-voraus.
+Aktivieren Sie bei jeder Verknüpfung auf der Registerkarte *Gemeinsame
+Optionen* die Option *Element entfernen, wenn es nicht mehr angewendet wird*.
+Wird die Gruppenrichtlinie entfernt, entfernt Windows die Verknüpfung bei der
+nächsten Anmeldung. Die Option setzt die Aktion *Ersetzen* voraus.
 
 Bei der Ordnerumleitung darf die Option *Dem Benutzer exklusive Zugriffsrechte
 für Dokumente erteilen* nicht gesetzt sein, da die Berechtigungen der
@@ -444,9 +445,6 @@ Windows-Clients.
      ``HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\CSC\Parameters``
      und starten den Windows-Client neu. Das löscht alle Offline-Kopien auf
      diesem Windows-Client, auch noch nicht synchronisierte Änderungen.
-
-Die Laufwerksbuchstaben dürfen sich nicht mit dem Laufwerk des
-Heimatverzeichnisses (:envvar:`samba/homedirletter`) überschneiden.
 
 Die Verknüpfungen der Gruppenrichtlinie dürfen nicht im Ordner aus
 :envvar:`ucsschool/userlogon/shares_foldername` liegen. Das Batch-Skript

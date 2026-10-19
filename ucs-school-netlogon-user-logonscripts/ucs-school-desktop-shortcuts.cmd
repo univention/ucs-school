@@ -36,6 +36,14 @@ rem is ignored even when it is reachable, and environment variables are not
 rem expanded, so the target is spelled out here and in the generated shortcut.
 robocopy "%~dp0." "C:\Users\Public\ucsschool\icons" *.ico /NJH /NJS /NP /NDL /R:1 /W:1 >nul 2>&1
 
+rem One "K: \\server\share" per line, mapped at every logon so a renamed class share follows.
+rem <nul: otherwise net use waits in the hidden window for credentials when a share refuses access.
+rem A drive already on the letter is only removed when the new target is reachable.
+if exist "%SRC%\drives.txt" for /f "usebackq tokens=1,*" %%a in ("%SRC%\drives.txt") do (
+	if exist "%%b\" net use %%a /delete /y <nul >nul 2>&1
+	net use %%a "%%b" /persistent:no <nul >nul 2>&1
+)
+
 :end
 rem robocopy reports copied files with exit code 1, which the netlogon script
 rem would report as a failure.

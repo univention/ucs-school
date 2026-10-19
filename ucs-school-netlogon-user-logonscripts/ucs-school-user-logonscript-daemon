@@ -34,6 +34,7 @@ from ucsschool.netlogon.desktop import (
     get_url_links,
     parse_windows_mode,
     remove_disabled_links,
+    select_drive_mappings,
 )
 from univention.config_registry import ConfigRegistry
 
@@ -317,31 +318,10 @@ class QueueHandler:
         return copy.copy(self._template_cache[path])
 
     def generate_drive_mappings_snippet(self, mappings):
-        res = ""
-        lettersinuse = {}
-        for key in mappings.keys():
-            if mappings[key].get("letter"):
-                if lettersinuse.get(mappings[key]["letter"]):
-                    if lettersinuse[mappings[key]["letter"]] == mappings[key]["server"]:
-                        continue
-                    Log.warning(
-                        "{name}: the assigned letter {letter!r} for share \\\\{server}\\{key} is "
-                        'already in use by server "{lettersinuse!r}"'.format(
-                            name="ucs-school-user-logonscripts-daemon",
-                            letter=mappings[key]["letter"],
-                            server=mappings[key]["server"],
-                            key=key,
-                            lettersinuse=lettersinuse[mappings[key]["letter"]],
-                        )
-                    )
-                else:
-                    res += 'MapDrive "%s:","\\\\%s\\%s"\n' % (
-                        mappings[key]["letter"],
-                        mappings[key]["server"],
-                        key,
-                    )
-                    lettersinuse[mappings[key]["letter"]] = mappings[key]["server"]
-        return res
+        return "".join(
+            'MapDrive "%s:","%s"\n' % (letter, unc)
+            for letter, unc in select_drive_mappings(mappings, Log).items()
+        )
 
     def generate_header_and_functions_snippet(self):
         str_replacements = {
@@ -563,8 +543,9 @@ class QueueHandler:
             is_umc_user = self.create_teacher_umc_link and self.is_teacher(dn)
             url_links = get_url_links(self.umcLink if is_umc_user else None)
             share_links = remove_disabled_links(links, self.get_disabled_share_links())
+            drives = select_drive_mappings(mappings, Log) if self.create_drive_mappings else {}
             for path in self.get_script_path():
-                self.desktop_artifacts.write(os.path.join(path, uid), share_links, url_links)
+                self.desktop_artifacts.write(os.path.join(path, uid), share_links, url_links, drives)
         else:
             self.write_windows_link_skripts(dn, uid, links, mappings)
 

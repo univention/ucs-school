@@ -3,6 +3,7 @@
 
 import logging
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -12,6 +13,7 @@ from ucsschool.netlogon.desktop import (  # noqa: E402
     get_url_links,
     parse_windows_mode,
     remove_disabled_links,
+    select_drive_mappings,
     unc_to_file_url,
 )
 
@@ -108,6 +110,45 @@ class TestUrlLinks:
         assert stale.exists()
         artifacts.write(str(user_dir), {}, {"Univention Management Console": None})
         assert not stale.exists()
+
+
+class TestDrives:
+    def test_drive_mappings_are_written_for_the_batch_script(
+        self, artifacts: DesktopArtifacts, user_dir: Path
+    ) -> None:
+        artifacts.write(str(user_dir), {}, {}, {"M": r"\\dc0\Marktplatz", "K": r"\\dc0\1a"})
+        assert (user_dir / "drives.txt").read_text().splitlines() == [
+            r"M: \\dc0\Marktplatz",
+            r"K: \\dc0\1a",
+        ]
+
+    def test_drive_mappings_of_a_previous_run_are_removed(
+        self, artifacts: DesktopArtifacts, user_dir: Path
+    ) -> None:
+        artifacts.write(str(user_dir), {}, {}, {"K": r"\\dc0\1a"})
+        artifacts.write(str(user_dir), {}, {}, {})
+        assert not (user_dir / "drives.txt").exists()
+
+
+class TestSelectDriveMappings:
+    def test_first_share_keeps_the_letter(self) -> None:
+        mappings = {
+            "Marktplatz": {"server": "dc0", "letter": "M"},
+            "1a": {"server": "dc0", "letter": "K"},
+            "2b": {"server": "dc0", "letter": "K"},
+        }
+        assert select_drive_mappings(mappings, logging.getLogger("test")) == {
+            "M": r"\\dc0\Marktplatz",
+            "K": r"\\dc0\1a",
+        }
+
+    def test_letter_taken_by_another_server_is_reported(self, caplog: pytest.LogCaptureFixture) -> None:
+        mappings = {"1a": {"server": "dc0", "letter": "K"}, "3c": {"server": "dc1", "letter": "K"}}
+        assert select_drive_mappings(mappings, logging.getLogger("test")) == {"K": r"\\dc0\1a"}
+        assert "already in use" in caplog.text
+
+    def test_share_without_letter_is_not_mapped(self) -> None:
+        assert select_drive_mappings({"1a": {"server": "dc0"}}, logging.getLogger("test")) == {}
 
 
 class TestUncToFileUrl:

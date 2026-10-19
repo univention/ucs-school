@@ -25,9 +25,9 @@ Shortcuts are written as ``.url`` files. A ``.lnk`` file cannot be used: the
 shell takes the target of a ``.lnk`` from a shell item ID list of the network
 provider, which cannot be generated without the client.
 
-Only the shortcuts to the shares of a user and the link to the UMC are created.
-Everything the netlogon script does beyond that needs a script on the client
-and is left to a group policy.
+Only the shortcuts to the shares of a user, the link to the UMC and the drive
+mappings of the common and class shares are created. Everything the netlogon
+script does beyond that needs a script on the client and is left to a group policy.
 
 See the UCR variable :envvar:`ucsschool/userlogon/windows/mode`.
 """
@@ -35,9 +35,10 @@ See the UCR variable :envvar:`ucsschool/userlogon/windows/mode`.
 import os
 import re
 import shutil
-from typing import Dict, Optional  # noqa: F401
+from typing import Protocol
 
 URL_SUFFIX = ".URL"
+DRIVES_FILE = "drives.txt"
 
 # Windows reads .url files in the ANSI code page of the client unless they
 # carry a UTF-16 BOM, which mangles any non-ASCII share name.
@@ -94,6 +95,31 @@ def remove_disabled_links(
     return result
 
 
+class WarningLogger(Protocol):
+    def warning(self, msg: str, *args: object) -> None: ...
+
+
+def select_drive_mappings(mappings: dict[str, dict[str, str]], log: WarningLogger) -> dict[str, str]:
+    """Pick one share per drive letter, the first one wins: ``{"K": "\\\\server\\share"}``."""
+    taken: dict[str, tuple[str, str]] = {}
+    for share, mapping in mappings.items():
+        letter = mapping.get("letter")
+        if not letter:
+            continue
+        if letter in taken:
+            if taken[letter][0] != mapping["server"]:
+                log.warning(
+                    "the assigned letter %r for share \\\\%s\\%s is already in use by server %r",
+                    letter,
+                    mapping["server"],
+                    share,
+                    taken[letter][0],
+                )
+            continue
+        taken[letter] = (mapping["server"], share)
+    return {letter: "\\\\{}\\{}".format(server, share) for letter, (server, share) in taken.items()}
+
+
 def unc_to_file_url(unc_path):  # type: (str) -> str
     """
     Convert ``\\\\server\\share`` into the ``file:`` URL of a ``.url`` shortcut.
@@ -113,16 +139,23 @@ class DesktopArtifacts(object):
         self.shares_folder_name = shares_folder_name.translate(str.maketrans("", "", r'\/:*?"<>|'))
         self.create_shortcuts = create_shortcuts
 
-    def write(self, user_dir, links, url_links):
-        # type: (str, Dict[str, str], Dict[str, Optional[Dict[str, str]]]) -> None
+    def write(
+        self,
+        user_dir: str,
+        links: dict[str, str],
+        url_links: dict[str, dict[str, str] | None],
+        drives: dict[str, str] | None = None,
+    ) -> None:
         """
-        (Re)create the desktop shortcuts of one user.
+        (Re)create the desktop shortcuts and drive mappings of one user.
 
         :param user_dir: str: directory of the user in the netlogon share
         :param links: dict: share name -> server name
         :param url_links: dict: file name -> {"url": ..., "icon": ...} or None
+        :param drives: dict: drive letter -> UNC path, mapped by the batch script
         """
         self._mkdir(user_dir)
+        self._write_drives(os.path.join(user_dir, DRIVES_FILE), drives or {})
         for name, link in url_links.items():
             path = os.path.join(user_dir, name + URL_SUFFIX)
             if link:
@@ -166,6 +199,15 @@ class DesktopArtifacts(object):
             except EnvironmentError as exc:
                 self.log.error("failed to remove %r: %s", path, exc)
                 raise
+
+    def _write_drives(self, path: str, drives: dict[str, str]) -> None:
+        if not drives:
+            if os.path.exists(path):
+                os.remove(path)
+            return
+        with open(path, "w", encoding="utf-8", newline="\r\n") as fp:
+            fp.writelines("{}: {}\n".format(letter, unc) for letter, unc in drives.items())
+        os.chmod(path, FILE_MODE)
 
     def _write_url(self, path, url, icon_file):
         content = ["[InternetShortcut]", "URL={}".format(url)]
