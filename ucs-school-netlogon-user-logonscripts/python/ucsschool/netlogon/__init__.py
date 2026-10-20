@@ -11,7 +11,7 @@ from typing import Any, List, Optional, Tuple  # noqa: F401
 FN_NETLOGON_USER_QUEUE = "/var/spool/ucs-school-netlogon-user-logonscripts/user_queue.sqlite"
 
 
-def get_netlogon_path_list():
+def get_netlogon_path_list() -> List[str]:
     if not get_netlogon_path_list.script_path:
         import univention.config_registry
 

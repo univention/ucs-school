@@ -1,3 +1,11 @@
+ucs-test-ucsschool (8.0.69) unstable; urgency=medium
+
+  * Bug #56873: add 90_ucsschool/290_netlogon_shortcuts_mode, which checks that
+    the shortcuts mode of the user logon scripts maps the class share and
+    follows a renamed class.
+
+ -- Jessica Lai <jessica.lai@univention.de>  Wed, 02 Dec 2026 10:01:16 +0100
+
 ucs-test-ucsschool (8.0.68) unstable; urgency=medium
 
   * Bug #60101: add 90_ucsschool/306_http-api_pyclient_pagination, which checks
