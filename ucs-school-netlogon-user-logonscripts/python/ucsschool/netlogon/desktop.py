@@ -155,6 +155,7 @@ class DesktopArtifacts(object):
         :param drives: dict: drive letter -> UNC path, mapped by the batch script
         """
         self._mkdir(user_dir)
+        self._remove_stale_folders(user_dir)
         self._write_drives(os.path.join(user_dir, DRIVES_FILE), drives or {})
         for name, link in url_links.items():
             path = os.path.join(user_dir, name + URL_SUFFIX)
@@ -187,6 +188,13 @@ class DesktopArtifacts(object):
     def _mkdir(self, path):
         if not os.path.isdir(path):
             os.makedirs(path, DIR_MODE)
+
+    def _remove_stale_folders(self, user_dir: str) -> None:
+        """Remove folders of a previous shares folder name, the batch script mirrors every folder."""
+        keep = self.shares_folder_name if self.create_shortcuts else None
+        for entry in os.scandir(user_dir):
+            if entry.is_dir() and entry.name != keep:
+                shutil.rmtree(entry.path)
 
     def _prune(self, shares_folder):
         """Remove the shortcuts of a previous run, leaving other files alone."""

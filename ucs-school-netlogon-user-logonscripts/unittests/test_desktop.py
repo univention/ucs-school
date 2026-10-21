@@ -78,9 +78,20 @@ class TestWrite:
         artifacts.write(str(user_dir), LINKS, {})
         assert own_file.read_text() == "mine"
 
-    def test_shortcuts_can_be_disabled(self, user_dir):
-        artifacts = DesktopArtifacts(logging.getLogger("test"), create_shortcuts=False)
+    def test_renamed_shares_folder_replaces_the_old_one(
+        self, artifacts: DesktopArtifacts, user_dir: Path
+    ) -> None:
         artifacts.write(str(user_dir), LINKS, {})
+        renamed = DesktopArtifacts(logging.getLogger("test"), shares_folder_name="Shares")
+        renamed.write(str(user_dir), LINKS, {})
+        assert [p.name for p in user_dir.iterdir() if p.is_dir()] == ["Shares"]
+
+    def test_disabling_shortcuts_removes_the_shares_folder(
+        self, artifacts: DesktopArtifacts, user_dir: Path
+    ) -> None:
+        artifacts.write(str(user_dir), LINKS, {})
+        disabled = DesktopArtifacts(logging.getLogger("test"), create_shortcuts=False)
+        disabled.write(str(user_dir), LINKS, {})
         assert not (user_dir / "Eigene Shares").exists()
 
     def test_invalid_characters_are_removed_from_the_folder_name(self, user_dir):
