@@ -48,16 +48,11 @@ class TestWrite:
     def test_links_point_at_the_share(self, artifacts: DesktopArtifacts, user_dir: Path) -> None:
         artifacts.write(str(user_dir), LINKS, {})
         path = user_dir / "Eigene Shares" / "Marktplatz.URL"
-        # Windows reads the file in the ANSI code page of the client without a BOM
         assert path.read_bytes()[:2] == b"\xff\xfe"
         assert path.read_text(encoding="utf-16").splitlines() == [
             "[InternetShortcut]",
             "URL=file://///dc0/Marktplatz",
         ]
-
-    def test_the_user_directory_is_created(self, artifacts: DesktopArtifacts, user_dir: Path) -> None:
-        artifacts.write(str(user_dir), LINKS, {})
-        assert user_dir.is_dir()
 
     def test_removing_a_user_removes_the_shortcuts(
         self, artifacts: DesktopArtifacts, user_dir: Path
@@ -177,8 +172,6 @@ class TestUncToFileUrl:
         assert unc_to_file_url(r"\\dc0\Marktplatz") == "file://///dc0/Marktplatz"
 
     def test_non_ascii_stays_unescaped(self) -> None:
-        # percent escapes are decoded in the ANSI code page of the client, the
-        # UTF-16 BOM of the file carries the character instead
         assert unc_to_file_url("\\\\dc0\\Klasse-\u00d6ffentlich") == (
             "file://///dc0/Klasse-\u00d6ffentlich"
         )

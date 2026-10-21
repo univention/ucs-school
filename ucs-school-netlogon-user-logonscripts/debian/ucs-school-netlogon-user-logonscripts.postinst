@@ -49,7 +49,7 @@ get_script_paths() {
     echo "${script_paths}"
 }
 
-install_netlogon_files() {
+install_icons() {
     logon_scripts_path="/usr/share/ucs-school-netlogon-user-logonscripts/"
     for path in $(get_script_paths); do
         mkdir -p $path
@@ -60,9 +60,7 @@ install_netlogon_files() {
 
 install_desktop_shortcut_script() {
     logon_scripts_path="/usr/share/ucs-school-netlogon-user-logonscripts"
-    # The batch script of ucsschool/userlogon/windows/mode=shortcuts is one
-    # script for all users and is installed next to the per user directories it
-    # reads, so it can locate them relative to itself.
+    # One batch script for all users, next to the per user directories it finds relative to itself.
     for path in $(get_script_paths); do
         mkdir -p "$path"
         cp "$logon_scripts_path/ucs-school-desktop-shortcuts.cmd" "$path/"
@@ -71,7 +69,7 @@ install_desktop_shortcut_script() {
 
 # Install icons only on fresh install or on upgrade from version 16.0.5
 if [ "$1" = configure ] || ( [ -z "$2" ] || dpkg --compare-versions "$2" lt-nl 16.0.6 ); then
-    install_netlogon_files
+    install_icons
 fi
 
 if [ "$1" = configure ]; then

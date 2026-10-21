@@ -4,32 +4,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 """
-Creation of the Windows desktop shortcuts of a user on the file server.
+Desktop shortcuts of a user in the netlogon share, copied by :file:`ucs-school-desktop-shortcuts.cmd`.
 
-Instead of generating a per user VBScript that a Windows client runs at logon,
-the shortcuts are written into a per user directory in the netlogon share, next
-to the scripts the netlogon mode generates. A fixed batch script,
-:file:`ucs-school-desktop-shortcuts.cmd`, copies them from there to the local
-desktop at logon.
-
-The netlogon share is used rather than the home share of the user, because the
-home directory is only created at the first logon (:envvar:`homedir/create`),
-so the shortcuts of a new user would never be written in time. The per user
-directory is readable by every domain user, exactly like the per user VBScript
-next to it.
-
-The desktop deliberately stays local: redirecting it into the home share would
-make it unavailable during a cached logon or while the file server is down.
-
-Shortcuts are written as ``.url`` files. A ``.lnk`` file cannot be used: the
-shell takes the target of a ``.lnk`` from a shell item ID list of the network
-provider, which cannot be generated without the client.
-
-Only the shortcuts to the shares of a user, the link to the UMC and the drive
-mappings of the common and class shares are created. Everything the netlogon
-script does beyond that needs a script on the client and is left to a group policy.
-
-See the UCR variable :envvar:`ucsschool/userlogon/windows/mode`.
+Not the home share: it only exists after the first logon. Not ``.lnk`` files: their target is a
+shell item ID list that only the client can generate.
 """
 
 import os
@@ -44,18 +22,15 @@ DRIVES_FILE = "drives.txt"
 # carry a UTF-16 BOM, which mangles any non-ASCII share name.
 UTF16_BOM = "﻿"
 
-# Percent escapes in a file: URL are decoded in the ANSI code page of the
-# client, so only characters that would change the meaning of the URL are
-# escaped. Everything else is written as it is and read back from the BOM.
+# Percent escapes are decoded in the ANSI code page of the client, so only URL syntax is escaped;
+# everything else is written as it is and read back through the BOM.
 URL_ESCAPES = {"%": "%25", "#": "%23", "?": "%3F", " ": "%20"}
 
 DIR_MODE = 0o755
 FILE_MODE = 0o644
 
-# Windows resolves the IconFile of a .url only from a local absolute path. A
-# UNC path is ignored even when it is reachable, and environment variables are
-# not expanded, so the batch script copies the icons out of the netlogon share
-# to this fixed directory, which a logged on user may write to.
+# Windows takes the IconFile of a .url only from a local absolute path, no UNC path or variable,
+# so the batch script copies the icons here.
 CLIENT_ICON_DIR = r"C:\Users\Public\ucsschool\icons"
 
 WINDOWS_MODE_NETLOGON = "netlogon"
@@ -147,14 +122,7 @@ class DesktopArtifacts:
         url_links: dict[str, dict[str, str] | None],
         drives: dict[str, str] | None = None,
     ) -> None:
-        """
-        (Re)create the desktop shortcuts and drive mappings of one user.
-
-        :param user_dir: str: directory of the user in the netlogon share
-        :param links: dict: share name -> server name
-        :param url_links: dict: file name -> {"url": ..., "icon": ...} or None
-        :param drives: dict: drive letter -> UNC path, mapped by the batch script
-        """
+        """(Re)create the shortcuts and drive mappings of one user in their netlogon directory."""
         self._mkdir(user_dir)
         self._remove_stale_folders(user_dir)
         self._write_drives(os.path.join(user_dir, DRIVES_FILE), drives or {})
