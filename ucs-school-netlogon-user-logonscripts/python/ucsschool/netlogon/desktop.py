@@ -95,11 +95,15 @@ def remove_disabled_links(
     return result
 
 
-class WarningLogger(Protocol):
+class Logger(Protocol):
+    def info(self, msg: str, *args: object) -> None: ...
+
     def warning(self, msg: str, *args: object) -> None: ...
 
+    def error(self, msg: str, *args: object) -> None: ...
 
-def select_drive_mappings(mappings: dict[str, dict[str, str]], log: WarningLogger) -> dict[str, str]:
+
+def select_drive_mappings(mappings: dict[str, dict[str, str]], log: Logger) -> dict[str, str]:
     """Pick one share per drive letter, the first one wins: ``{"K": "\\\\server\\share"}``."""
     taken: dict[str, tuple[str, str]] = {}
     for share, mapping in mappings.items():
@@ -120,24 +124,21 @@ def select_drive_mappings(mappings: dict[str, dict[str, str]], log: WarningLogge
     return {letter: "\\\\{}\\{}".format(server, share) for letter, (server, share) in taken.items()}
 
 
-def unc_to_file_url(unc_path):  # type: (str) -> str
-    """
-    Convert ``\\\\server\\share`` into the ``file:`` URL of a ``.url`` shortcut.
-
-    :param unc_path: str: UNC path of a share
-    :return: str: file URL pointing at the same share
-    """
+def unc_to_file_url(unc_path: str) -> str:
+    """Convert ``\\\\server\\share`` into the ``file:`` URL of a ``.url`` shortcut."""
     path = "".join(URL_ESCAPES.get(char, char) for char in unc_path.lstrip("\\"))
     return "file://///" + path.replace("\\", "/")
 
 
-class DesktopArtifacts(object):
+class DesktopArtifacts:
     """Writes the shortcuts of a user into the directory copied to their desktop."""
 
-    def __init__(self, logger, shares_folder_name="Eigene Shares", create_shortcuts=True):
-        self.log = logger
-        self.shares_folder_name = shares_folder_name.translate(str.maketrans("", "", r'\/:*?"<>|'))
-        self.create_shortcuts = create_shortcuts
+    def __init__(
+        self, logger: Logger, shares_folder_name: str = "Eigene Shares", create_shortcuts: bool = True
+    ) -> None:
+        self.log: Logger = logger
+        self.shares_folder_name: str = shares_folder_name.translate(str.maketrans("", "", r'\/:*?"<>|'))
+        self.create_shortcuts: bool = create_shortcuts
 
     def write(
         self,
@@ -179,13 +180,13 @@ class DesktopArtifacts(object):
             )
         self.log.info("wrote %d desktop shortcuts to %r", len(links), shares_folder)
 
-    def remove(self, user_dir):  # type: (str) -> None
+    def remove(self, user_dir: str) -> None:
         """Remove the shortcuts of a user that no longer exists."""
         if os.path.isdir(user_dir):
             self.log.info("deleting desktop shortcuts %s...", user_dir)
             shutil.rmtree(user_dir)
 
-    def _mkdir(self, path):
+    def _mkdir(self, path: str) -> None:
         if not os.path.isdir(path):
             os.makedirs(path, DIR_MODE)
 
@@ -196,7 +197,7 @@ class DesktopArtifacts(object):
             if entry.is_dir() and entry.name != keep:
                 shutil.rmtree(entry.path)
 
-    def _prune(self, shares_folder):
+    def _prune(self, shares_folder: str) -> None:
         """Remove the shortcuts of a previous run, leaving other files alone."""
         for name in os.listdir(shares_folder):
             if not name.upper().endswith(URL_SUFFIX):
@@ -217,7 +218,7 @@ class DesktopArtifacts(object):
             fp.writelines("{}: {}\n".format(letter, unc) for letter, unc in drives.items())
         os.chmod(path, FILE_MODE)
 
-    def _write_url(self, path, url, icon_file):
+    def _write_url(self, path: str, url: str, icon_file: str | None) -> None:
         content = ["[InternetShortcut]", "URL={}".format(url)]
         if icon_file:
             content.extend(["IconFile={}".format(icon_file), "IconIndex=0"])
