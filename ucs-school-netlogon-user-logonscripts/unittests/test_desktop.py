@@ -11,6 +11,7 @@ sys.path.insert(1, "python")
 from ucsschool.netlogon.desktop import (  # noqa: E402
     DesktopArtifacts,
     get_url_links,
+    logon_script_mismatch,
     parse_windows_mode,
     remove_disabled_links,
     select_drive_mappings,
@@ -196,6 +197,23 @@ class TestParseWindowsMode:
 
     def test_unknown_value_is_rejected(self) -> None:
         assert parse_windows_mode("vbs") is None
+
+
+class TestLogonScriptMismatch:
+    @pytest.mark.parametrize(
+        "mode,logon_script",
+        [("shortcuts", r"user\ucs-school-desktop-shortcuts.cmd"), ("netlogon", r"user\%USERNAME%.vbs")],
+    )
+    def test_matching_script_is_accepted(self, mode: str, logon_script: str) -> None:
+        assert logon_script_mismatch(mode, logon_script) is None
+
+    def test_shortcuts_mode_names_the_script_to_set(self) -> None:
+        message = logon_script_mismatch("shortcuts", r"user\%USERNAME%.vbs")
+        assert message and r"script=user\ucs-school-desktop-shortcuts.cmd" in message
+
+    def test_shortcuts_script_without_the_mode_names_the_mode_to_set(self) -> None:
+        message = logon_script_mismatch("netlogon", r"user\UCS-School-Desktop-Shortcuts.cmd")
+        assert message and "windows/mode=shortcuts" in message
 
 
 class TestGetUrlLinks:

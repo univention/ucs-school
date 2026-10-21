@@ -4,6 +4,10 @@ ucs-school-netlogon-user-logonscripts (17.1.1) unstable; urgency=medium
     as well, from the batch script instead of a group policy, so that a renamed
     class share is mapped again at the next logon
     Issue univention/dev/education/ucsschool#1182
+  * feat: log a warning when ucsschool/userlogon/windows/mode and the netlogon
+    script variable of the package do not match, so that clients neither run a
+    stale VBScript nor miss their shortcuts unnoticed
+    Issue univention/dev/education/ucsschool#1182
 
  -- Jessica Lai <jessica.lai@univention.de>  Mon, 19 Oct 2026 16:00:00 +0200
 

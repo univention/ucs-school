@@ -36,6 +36,7 @@ CLIENT_ICON_DIR = r"C:\Users\Public\ucsschool\icons"
 WINDOWS_MODE_NETLOGON = "netlogon"
 WINDOWS_MODE_SHORTCUTS = "shortcuts"
 WINDOWS_MODES = (WINDOWS_MODE_NETLOGON, WINDOWS_MODE_SHORTCUTS)
+SHORTCUTS_SCRIPT = "ucs-school-desktop-shortcuts.cmd"
 
 UMC_LINK_NAME = "Univention Management Console"
 
@@ -44,6 +45,25 @@ def parse_windows_mode(value: str) -> str | None:
     """Normalize ``ucsschool/userlogon/windows/mode``, or return None if it is invalid."""
     mode = value.strip().lower()
     return mode if mode in WINDOWS_MODES else None
+
+
+def logon_script_mismatch(mode: str, logon_script: str) -> str | None:
+    """Explain why the logon script of the Windows clients does not match the mode, if it does not."""
+    runs_shortcuts_script = logon_script.strip().lower().endswith(SHORTCUTS_SCRIPT)
+    if mode == WINDOWS_MODE_SHORTCUTS and not runs_shortcuts_script:
+        return (
+            "the desktop shortcuts are written for ucsschool/userlogon/windows/mode=shortcuts, but "
+            "Windows clients run '{}' at logon and do not receive them - set "
+            "ucsschool/netlogon/ucs-school-netlogon-user-logonscripts/script=user\\{}".format(
+                logon_script, SHORTCUTS_SCRIPT
+            )
+        )
+    if mode == WINDOWS_MODE_NETLOGON and runs_shortcuts_script:
+        return (
+            "Windows clients run '{}' at logon, but no desktop shortcuts are written for it - set "
+            "ucsschool/userlogon/windows/mode=shortcuts".format(logon_script)
+        )
+    return None
 
 
 def get_url_links(umc_link: str | None) -> dict[str, dict[str, str] | None]:

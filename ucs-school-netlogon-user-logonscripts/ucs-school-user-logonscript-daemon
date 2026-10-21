@@ -32,6 +32,7 @@ from ucsschool.netlogon.desktop import (
     WINDOWS_MODE_SHORTCUTS,
     DesktopArtifacts,
     get_url_links,
+    logon_script_mismatch,
     parse_windows_mode,
     remove_disabled_links,
     select_drive_mappings,
@@ -693,6 +694,12 @@ class QueueHandler:
             )
             self.windows_mode = WINDOWS_MODE_NETLOGON
         Log.debug("windows_mode = %s", self.windows_mode)
+        mismatch = logon_script_mismatch(
+            self.windows_mode,
+            self.ucr.get("ucsschool/netlogon/ucs-school-netlogon-user-logonscripts/script", ""),
+        )
+        if mismatch:
+            Log.warning(mismatch)
         if (
             self.windows_mode == WINDOWS_MODE_SHORTCUTS
             and self.ucr.is_true("ucsschool/userlogon/mac")
