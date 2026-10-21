@@ -457,6 +457,8 @@ class QueueHandler:
         new = self.lo.get(dn)
         if not new:
             Log.info("user %s (%s) does not exist anymore in LDAP", unchecked_uid, dn)
+            if not unchecked_uid:  # queued by a group change, the files of the user are unknown
+                return
             for path in self.get_script_path():
                 vbs_path = os.path.join(path, "{}.vbs".format(unchecked_uid))
                 if os.path.exists(vbs_path):
