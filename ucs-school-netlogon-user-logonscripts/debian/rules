@@ -10,11 +10,12 @@ export LC_ALL=C.UTF-8
 %:
 	dh $@ --with python3,ucr,univention-join
 
-build:
+override_dh_auto_build:
+	dh_auto_build
 	convert univention-management-console.png -define icon:auto-resize=256,64,48,32,16 univention-management-console.ico
 	convert univention-portal.png -define icon:auto-resize=256,64,48,32,16 univention-portal.ico
 
 override_dh_auto_test:
 	dh_auto_test
 	ucslint
-	univention-unittests
+	univention-unittest
