@@ -219,14 +219,16 @@ werden in einer zukünftigen Version von |UCSUAS| entfernt.
 Als Alternative erzeugt |UCSUAS| die Verknüpfungen auf dem Desktop der Benutzer
 direkt auf dem Dateiserver. |UCSUAS| legt sie in einem Verzeichnis pro Benutzer
 in der *NETLOGON*-Freigabe ab, aus dem ein Batch-Skript sie bei der Anmeldung
-auf den lokalen Desktop kopiert. Aktivieren Sie diesen Modus mit den folgenden
-Befehlen:
+auf den lokalen Desktop kopiert. Aktualisieren Sie zuerst das Paket
+:program:`ucs-school-netlogon` auf allen Servern, auf denen es installiert ist.
+Aktivieren Sie diesen Modus dann mit den folgenden Befehlen auf dem
+|UCSPRIMARYDN| und allen Schulservern:
 
 .. code-block:: console
 
    $ ucr set ucsschool/userlogon/windows/mode=shortcuts \
        'ucsschool/netlogon/ucs-school-netlogon-user-logonscripts/script=user\ucs-school-desktop-shortcuts.cmd' \
-       ucsschool/netlogon/windowStyle=0
+       ucsschool/import/set/netlogon/script/path=ucs-school-logon.cmd
    $ univention-directory-listener-ctrl resync ucs-school-user-logonscript
 
 Die zweite Variable ersetzt das benutzerspezifische VBScript durch das
@@ -234,11 +236,83 @@ Batch-Skript :file:`ucs-school-desktop-shortcuts.cmd`, das für alle Benutzer
 identisch ist. Es liegt neben den Verzeichnissen, die es ausliest. Die
 Installation des Pakets legt es dort ab.
 
-Setzen Sie die ersten beiden Variablen immer gemeinsam. Die erste legt fest, was
-der Dateiserver erzeugt, die zweite, was der Windows-Client bei der Anmeldung
+Die dritte Variable ersetzt das VBScript :file:`ucs-school-logon.vbs`, das
+der Windows-Client bei der Anmeldung startet und das die übrigen
+Anmeldeskripte ausführt, durch das Batch-Skript :file:`ucs-school-logon.cmd`.
+|UCSUAS| legt beide Skripte in der *NETLOGON*-Freigabe ab. Welches ein
+Windows-Client startet, legt das Anmeldeskript des Benutzers fest. Der Import
+trägt das Batch-Skript bei neuen Benutzern ein. Bestehende Benutzer starten
+weiterhin das VBScript, bis Sie das Batch-Skript bei ihnen eintragen. Speichern
+Sie dazu das folgende Skript auf dem |UCSPRIMARYDN| als
+:file:`migrate-logon-script.py`:
+
+.. code-block:: python
+
+   from univention.admin.uldap import getAdminConnection
+
+   lo, _ = getAdminConnection()
+   for dn in lo.searchDn("(sambaLogonScript=ucs-school-logon.vbs)"):
+       lo.modify(
+           dn, [("sambaLogonScript", [b"ucs-school-logon.vbs"], [b"ucs-school-logon.cmd"])]
+       )
+
+Führen Sie das Skript anschließend aus:
+
+.. code-block:: console
+
+   $ python3 migrate-logon-script.py
+
+Setzen Sie die Variablen immer gemeinsam. Die erste legt fest, was
+der Dateiserver erzeugt, die anderen, was der Windows-Client bei der Anmeldung
 ausführt. Passen sie nicht zusammen, erhalten die Clients keine oder veraltete
-Verknüpfungen. Der Dienst schreibt in diesem Fall beim Start eine Warnung in die
-Logdatei :file:`/var/log/univention/ucs-school-user-logonscript-daemon.log`.
+Verknüpfungen oder führen weiterhin ein VBScript aus. Der Dienst schreibt in
+diesem Fall beim Start eine Warnung in die Logdatei
+:file:`/var/log/univention/ucs-school-user-logonscript-daemon.log`. Die Werte
+der beiden Modi sind:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 4 3 3
+
+   * - Einstellung
+     - Netlogon-Modus
+     - Verknüpfungen ohne VBScript
+
+   * - :envvar:`ucsschool/userlogon/windows/mode`
+     - ``netlogon`` (Standard)
+     - ``shortcuts``
+
+   * - :envvar:`ucsschool/netlogon/ucs-school-netlogon-user-logonscripts/script`
+     - ``user\%USERNAME%.vbs`` (Standard)
+     - ``user\ucs-school-desktop-shortcuts.cmd``
+
+   * - :envvar:`ucsschool/import/set/netlogon/script/path`
+     - ``ucs-school-logon.vbs`` (Standard) oder ``ucs-school-logon.cmd``
+     - ``ucs-school-logon.cmd``
+
+   * - Anmeldeskript der Benutzer
+     - ``ucs-school-logon.vbs`` oder ``ucs-school-logon.cmd``
+     - ``ucs-school-logon.cmd``
+
+Um zum Netlogon-Modus zurückzukehren, führen Sie die folgenden Befehle auf dem
+|UCSPRIMARYDN| und allen Schulservern aus:
+
+.. code-block:: console
+
+   $ ucr set ucsschool/userlogon/windows/mode=netlogon \
+       'ucsschool/netlogon/ucs-school-netlogon-user-logonscripts/script=user\%USERNAME%.vbs'
+   $ univention-directory-listener-ctrl resync ucs-school-user-logonscript
+
+Das Anmeldeskript der Benutzer und
+:envvar:`ucsschool/import/set/netlogon/script/path` müssen Sie dafür nicht
+zurücksetzen, da das Batch-Skript :file:`ucs-school-logon.cmd` auch das
+benutzerspezifische VBScript startet.
+
+Heben Sie außerdem die Verknüpfung der Gruppenrichtlinien aus
+:ref:`school-windows-desktop-mode-gpo` mit den OUs der Schulen auf. Sonst legen
+Gruppenrichtlinie und Netlogon-Skript beide eine Verknüpfung *Meine Dateien* an,
+und mit :envvar:`ucsschool/userlogon/myshares/enabled` setzen beide die Ordner
+der persönlichen Dateien.
 
 Wenn Sie das Verzeichnis der Netlogon-Skripte nachträglich ändern (siehe
 :ref:`school-windows-samba4netlogon`), legen Sie das Batch-Skript mit dem
@@ -247,9 +321,6 @@ folgenden Befehl erneut dort ab:
 .. code-block:: console
 
    $ dpkg-reconfigure ucs-school-netlogon-user-logonscripts
-
-Die dritte Variable blendet das Fenster der Eingabeaufforderung aus, in dem das
-Batch-Skript sonst bei jeder Anmeldung sichtbar abläuft.
 
 Die Verknüpfungen liegen in der *NETLOGON*-Freigabe und nicht in der
 Heimatfreigabe, da das Heimatverzeichnis eines Benutzers erst bei dessen erster
@@ -276,14 +347,17 @@ Netzwerkanbieters liest, die sich nicht auf dem Server erzeugen lassen.
 In diesem Modus legt |UCSUAS| die Verknüpfungen zu den Freigaben des Benutzers
 im Ordner aus :envvar:`ucsschool/userlogon/shares_foldername` an, die
 Verknüpfung zur |UCSUMC| für Lehrkräfte
-(:envvar:`ucsschool/userlogon/create_teacher_umc_link`) und die
+(:envvar:`ucsschool/userlogon/create_teacher_umc_link`,
+:envvar:`ucsschool/userlogon/umclink/link`), die Verknüpfung zum
+Univention Portal (:envvar:`ucsschool/userlogon/create_ucs_portal_link`,
+:envvar:`ucsschool/userlogon/portallink/link`) und die
 Laufwerksverbindungen (:envvar:`ucsschool/userlogon/create_drive_mappings`).
 Symbole für den Ordner und die Verknüpfungen
 (:envvar:`ucsschool/userlogon/shares_folder_icon`,
 :envvar:`ucsschool/userlogon/other_links_icon`) setzt |UCSUAS| in diesem Modus
-nicht. Die Umleitung der persönlichen Ordner und die Verknüpfungen zum
-Univention Portal und zum Heimatverzeichnis konfigurieren Sie über
-Gruppenrichtlinien, siehe :ref:`school-windows-desktop-mode-gpo`.
+nicht. Die Umleitung der persönlichen Ordner und die Verknüpfung zum
+Heimatverzeichnis konfigurieren Sie über Gruppenrichtlinien, siehe
+:ref:`school-windows-desktop-mode-gpo`.
 
 Die Laufwerksverbindungen sind dieselben wie im Netlogon-Modus: die gemeinsamen
 Freigaben mit Laufwerksbuchstaben, standardmäßig ``M:`` für *Marktplatz*
@@ -351,17 +425,6 @@ die folgenden Funktionen des Netlogon-Skripts:
        :envvar:`ucsschool/userlogon/mysharespath` gesetzt, tragen Sie diesen
        Pfad als Stammpfad ein.
 
-   * - Verknüpfung zum Univention Portal
-       (:envvar:`ucsschool/userlogon/create_ucs_portal_link`)
-     - :menuselection:`Benutzerkonfiguration --> Einstellungen -->
-       Windows-Einstellungen --> Verknüpfungen`, Aktion *Ersetzen*, Name
-       ``Univention Portal``, Zieltyp *URL*, Speicherort *Desktop*, Ziel-URL
-       aus :envvar:`ucsschool/userlogon/portallink/link` auf dem Schulserver,
-       standardmäßig ``https://<Schulserver>.<Domäne>/``, Symboldateipfad
-       ``C:\Users\Public\ucsschool\icons\univention-portal.ico``. Das
-       Batch-Skript kopiert das Symbol bei der Anmeldung dorthin, da Windows
-       für diese Verknüpfung nur einen lokalen Pfad annimmt.
-
    * - Verknüpfung zum Heimatverzeichnis
        (:envvar:`ucsschool/userlogon/create_myfiles_link`)
      - :menuselection:`Benutzerkonfiguration --> Einstellungen -->
@@ -371,17 +434,7 @@ die folgenden Funktionen des Netlogon-Skripts:
        liegt die Verknüpfung direkt auf dem Desktop und nicht im Ordner aus
        :envvar:`ucsschool/userlogon/shares_foldername`.
 
-Die *Gruppenrichtlinienverwaltung* bietet das Symbol nur an, wenn die Datei
-auch auf dem Windows-Client liegt, auf dem Sie die Gruppenrichtlinie
-bearbeiten. Kopieren Sie die Symbole vorher aus der *NETLOGON*-Freigabe des
-|UCSPRIMARYDN| dorthin:
-
-.. code-block:: powershell
-
-   New-Item -ItemType Directory -Force -Path C:\Users\Public\ucsschool\icons
-   Copy-Item \\<Primary>\netlogon\user\*.ico C:\Users\Public\ucsschool\icons
-
-Aktivieren Sie bei jeder Verknüpfung auf der Registerkarte *Gemeinsame
+Aktivieren Sie bei der Verknüpfung auf der Registerkarte *Gemeinsame
 Optionen* die Option *Element entfernen, wenn es nicht mehr angewendet wird*.
 Wird die Gruppenrichtlinie entfernt, entfernt Windows die Verknüpfung bei der
 nächsten Anmeldung. Die Option setzt die Aktion *Ersetzen* voraus.
@@ -446,7 +499,7 @@ Windows-Clients.
      und starten den Windows-Client neu. Das löscht alle Offline-Kopien auf
      diesem Windows-Client, auch noch nicht synchronisierte Änderungen.
 
-Die Verknüpfungen der Gruppenrichtlinie dürfen nicht im Ordner aus
+Die Verknüpfung der Gruppenrichtlinie darf nicht im Ordner aus
 :envvar:`ucsschool/userlogon/shares_foldername` liegen. Das Batch-Skript
 spiegelt diesen Ordner bei jeder Anmeldung aus der *NETLOGON*-Freigabe und
 entfernt dabei alle Dateien, die dort nicht liegen.

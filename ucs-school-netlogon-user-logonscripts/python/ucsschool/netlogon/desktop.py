@@ -10,6 +10,7 @@ Not the home share: it only exists after the first logon. Not ``.lnk`` files: th
 shell item ID list that only the client can generate.
 """
 
+import contextlib
 import os
 import re
 import shutil
@@ -38,7 +39,10 @@ WINDOWS_MODE_SHORTCUTS = "shortcuts"
 WINDOWS_MODES = (WINDOWS_MODE_NETLOGON, WINDOWS_MODE_SHORTCUTS)
 SHORTCUTS_SCRIPT = "ucs-school-desktop-shortcuts.cmd"
 
+DEFAULT_SHARES_FOLDER_NAME = "Eigene Shares"
+
 UMC_LINK_NAME = "Univention Management Console"
+PORTAL_LINK_NAME = "Univention Portal"
 
 
 def parse_windows_mode(value: str) -> str | None:
@@ -66,15 +70,30 @@ def logon_script_mismatch(mode: str, logon_script: str) -> str | None:
     return None
 
 
-def get_url_links(umc_link: str | None) -> dict[str, dict[str, str] | None]:
+def vbs_master_warning(mode: str, master_script: str) -> str | None:
+    """Explain that the clients still run a VBScript master logon script in the shortcuts mode."""
+    if mode == WINDOWS_MODE_SHORTCUTS and master_script.lower().endswith(".vbs"):
+        return (
+            "Windows clients start the logon scripts through the VBScript '{}' - set "
+            "ucsschool/import/set/netlogon/script/path=ucs-school-logon.cmd and change the "
+            "script path of the existing users to run them without VBScript".format(master_script)
+        )
+    return None
+
+
+def get_url_links(umc_link: str | None, portal_link: str | None) -> dict[str, dict[str, str] | None]:
     """
-    Collect the ``.URL`` shortcuts of a user, given the UMC URL if they get the link.
+    Collect the ``.URL`` shortcuts of a user, given the URL of each link they get.
     A value of None marks a shortcut that has to be removed if it still exists.
     """
-    if not umc_link:
-        return {UMC_LINK_NAME: None}
-    icon = "{}\\univention-management-console.ico".format(CLIENT_ICON_DIR)
-    return {UMC_LINK_NAME: {"url": umc_link, "icon": icon}}
+    links = {
+        UMC_LINK_NAME: (umc_link, "univention-management-console.ico"),
+        PORTAL_LINK_NAME: (portal_link, "univention-portal.ico"),
+    }
+    return {
+        name: {"url": url, "icon": "{}\\{}".format(CLIENT_ICON_DIR, icon)} if url else None
+        for name, (url, icon) in links.items()
+    }
 
 
 def remove_disabled_links(
@@ -119,6 +138,11 @@ def select_drive_mappings(mappings: dict[str, dict[str, str]], log: Logger) -> d
     return {letter: "\\\\{}\\{}".format(server, share) for letter, (server, share) in taken.items()}
 
 
+def windows_folder_name(name: str) -> str:
+    """Remove the characters Windows forbids in a folder name, falling back to the default name."""
+    return name.translate(str.maketrans("", "", r'\/:*?"<>|')) or DEFAULT_SHARES_FOLDER_NAME
+
+
 def unc_to_file_url(unc_path: str) -> str:
     """Convert ``\\\\server\\share`` into the ``file:`` URL of a ``.url`` shortcut."""
     path = "".join(URL_ESCAPES.get(char, char) for char in unc_path.lstrip("\\"))
@@ -129,10 +153,13 @@ class DesktopArtifacts:
     """Writes the shortcuts of a user into the directory copied to their desktop."""
 
     def __init__(
-        self, logger: Logger, shares_folder_name: str = "Eigene Shares", create_shortcuts: bool = True
+        self,
+        logger: Logger,
+        shares_folder_name: str = DEFAULT_SHARES_FOLDER_NAME,
+        create_shortcuts: bool = True,
     ) -> None:
         self.log: Logger = logger
-        self.shares_folder_name: str = shares_folder_name.translate(str.maketrans("", "", r'\/:*?"<>|'))
+        self.shares_folder_name: str = windows_folder_name(shares_folder_name)
         self.create_shortcuts: bool = create_shortcuts
 
     def write(
@@ -150,8 +177,8 @@ class DesktopArtifacts:
             path = os.path.join(user_dir, name + URL_SUFFIX)
             if link:
                 self._write_url(path, link["url"], link.get("icon"))
-            elif os.path.exists(path):
-                os.remove(path)
+            else:
+                _remove_file(path)
 
         if not self.create_shortcuts:
             return
@@ -199,8 +226,7 @@ class DesktopArtifacts:
 
     def _write_drives(self, path: str, drives: dict[str, str]) -> None:
         if not drives:
-            if os.path.exists(path):
-                os.remove(path)
+            _remove_file(path)
             return
         with open(path, "w", encoding="utf-8", newline="\r\n") as fp:
             fp.writelines("{}: {}\n".format(letter, unc) for letter, unc in drives.items())
@@ -214,3 +240,8 @@ class DesktopArtifacts:
         with open(path, "wb") as fp:
             fp.write(data)
         os.chmod(path, FILE_MODE)
+
+
+def _remove_file(path: str) -> None:
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(path)

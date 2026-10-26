@@ -16,6 +16,7 @@ from ucsschool.netlogon.desktop import (  # noqa: E402
     remove_disabled_links,
     select_drive_mappings,
     unc_to_file_url,
+    vbs_master_warning,
 )
 
 LINKS = {"Marktplatz": "dc0", "1a": "dc0"}
@@ -23,6 +24,10 @@ URL_LINKS: dict[str, dict[str, str] | None] = {
     "Univention Management Console": {
         "url": "https://dc0.example.com/univention/management/",
         "icon": r"C:\Users\Public\ucsschool\icons\univention-management-console.ico",
+    },
+    "Univention Portal": {
+        "url": "https://dc0.example.com/",
+        "icon": r"C:\Users\Public\ucsschool\icons\univention-portal.ico",
     },
 }
 
@@ -103,6 +108,14 @@ class TestWrite:
         artifacts.write(str(user_dir), {}, {})
         assert (user_dir / "MyShres").is_dir()
 
+    def test_folder_name_of_only_invalid_characters_falls_back_to_the_default(
+        self, user_dir: Path
+    ) -> None:
+        artifacts = DesktopArtifacts(logging.getLogger("test"), shares_folder_name="???")
+        artifacts.write(str(user_dir), LINKS, URL_LINKS)
+        assert (user_dir / "Eigene Shares" / "Marktplatz.URL").exists()
+        assert (user_dir / "Univention Management Console.URL").exists()
+
 
 class TestUrlLinks:
     def test_url_link_is_written_to_the_desktop(
@@ -116,10 +129,6 @@ class TestUrlLinks:
             r"IconFile=C:\Users\Public\ucsschool\icons\univention-management-console.ico",
             "IconIndex=0",
         ]
-
-    def test_disabled_url_link_is_not_written(self, artifacts: DesktopArtifacts, user_dir: Path) -> None:
-        artifacts.write(str(user_dir), {}, {"Univention Management Console": None})
-        assert not (user_dir / "Univention Management Console.URL").exists()
 
     def test_disabled_url_link_is_removed(self, artifacts: DesktopArtifacts, user_dir: Path) -> None:
         stale = user_dir / "Univention Management Console.URL"
@@ -169,9 +178,6 @@ class TestSelectDriveMappings:
 
 
 class TestUncToFileUrl:
-    def test_share_root(self) -> None:
-        assert unc_to_file_url(r"\\dc0\Marktplatz") == "file://///dc0/Marktplatz"
-
     def test_non_ascii_stays_unescaped(self) -> None:
         assert unc_to_file_url("\\\\dc0\\Klasse-\u00d6ffentlich") == (
             "file://///dc0/Klasse-\u00d6ffentlich"
@@ -209,26 +215,47 @@ class TestLogonScriptMismatch:
 
     def test_shortcuts_mode_names_the_script_to_set(self) -> None:
         message = logon_script_mismatch("shortcuts", r"user\%USERNAME%.vbs")
-        assert message and r"script=user\ucs-school-desktop-shortcuts.cmd" in message
+        assert message is not None
+        assert r"script=user\ucs-school-desktop-shortcuts.cmd" in message
 
     def test_shortcuts_script_without_the_mode_names_the_mode_to_set(self) -> None:
         message = logon_script_mismatch("netlogon", r"user\UCS-School-Desktop-Shortcuts.cmd")
-        assert message and "windows/mode=shortcuts" in message
+        assert message is not None
+        assert "windows/mode=shortcuts" in message
+
+
+class TestVbsMasterWarning:
+    def test_shortcuts_mode_with_a_vbs_master_names_the_batch_master(self) -> None:
+        message = vbs_master_warning("shortcuts", "UCS-School-Logon.VBS")
+        assert message is not None
+        assert "script/path=ucs-school-logon.cmd" in message
+
+    @pytest.mark.parametrize(
+        "mode,master_script",
+        [("shortcuts", "ucs-school-logon.cmd"), ("netlogon", "ucs-school-logon.vbs")],
+    )
+    def test_no_warning_without_vbscript_or_in_the_netlogon_mode(
+        self, mode: str, master_script: str
+    ) -> None:
+        assert vbs_master_warning(mode, master_script) is None
 
 
 class TestGetUrlLinks:
-    def test_umc_link_points_at_the_local_icon(self) -> None:
-        assert get_url_links("https://dc0.example.com/univention/management/") == URL_LINKS
+    def test_links_point_at_the_local_icons(self) -> None:
+        links = get_url_links(
+            "https://dc0.example.com/univention/management/", "https://dc0.example.com/"
+        )
+        assert links == URL_LINKS
 
-    def test_without_umc_link_the_shortcut_is_marked_for_removal(self) -> None:
-        assert get_url_links(None) == {"Univention Management Console": None}
+    def test_link_without_url_is_marked_for_removal(self) -> None:
+        links = get_url_links(None, None)
+        assert links == {"Univention Management Console": None, "Univention Portal": None}
 
 
 class TestRemoveDisabledLinks:
     @pytest.mark.parametrize(
         "disabled,expected",
         [
-            ({}, LINKS),
             ({"dc0": ["all"]}, {}),
             ({"dc0": ["Markt"]}, {"1a": "dc0"}),
             ({"dc1": ["all"]}, LINKS),

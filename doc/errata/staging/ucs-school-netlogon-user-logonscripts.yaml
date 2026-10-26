@@ -16,11 +16,13 @@ bugs:
       directory in the netlogon share. A single batch script copies
       them from there to the local desktop at logon, so the desktop stays
       available during a cached logon. The new mode creates the shortcuts to
-      the shares of a user, the link to the Univention Management Console
-      for teachers and the drive mappings of the common and class shares; the
-      redirection of the personal folders and the links to the Univention
-      Portal and to the home directory are configured through group policies
-      instead.
+      the shares of a user, the links to the Univention Management Console
+      for teachers and to the Univention Portal and the drive mappings of the
+      common and class shares; the redirection of the personal folders and the
+      link to the home directory are configured through group policies
+      instead. Together with a batch main logon script
+      (:spelling:ignore:`ucsschool/import/set/netlogon/script/path=ucs-school-logon.cmd`)
+      no :spelling:ignore:`VBScript` runs at logon.
 
       The new mode is opt-in, the default remains
       :spelling:ignore:`ucsschool/userlogon/windows/mode=netlogon`. The
@@ -38,12 +40,15 @@ bugs:
       einzelnes Batch-Skript kopiert sie von dort bei der Anmeldung auf den
       lokalen Desktop, sodass der Desktop auch bei einer Anmeldung mit
       zwischengespeicherten Anmeldedaten verfügbar bleibt. Der neue Modus legt
-      die Verknüpfungen zu den Freigaben des Benutzers, die Verknüpfung zur
-      Univention Management Console für Lehrkräfte und die
-      Laufwerksverbindungen der gemeinsamen Freigaben und der Klassenfreigaben
-      an; die Umleitung der persönlichen Ordner und die Verknüpfungen zum
-      Univention Portal und zum Heimatverzeichnis werden stattdessen über
-      Gruppenrichtlinien konfiguriert.
+      die Verknüpfungen zu den Freigaben des Benutzers, die Verknüpfungen zur
+      Univention Management Console für Lehrkräfte und zum Univention Portal
+      und die Laufwerksverbindungen der gemeinsamen Freigaben und der
+      Klassenfreigaben an; die Umleitung der persönlichen Ordner und die
+      Verknüpfung zum Heimatverzeichnis werden stattdessen über
+      Gruppenrichtlinien konfiguriert. Zusammen mit einem Haupt-Anmeldeskript
+      als Batch-Skript
+      (:spelling:ignore:`ucsschool/import/set/netlogon/script/path=ucs-school-logon.cmd`)
+      läuft bei der Anmeldung kein :spelling:ignore:`VBScript`.
 
       Der neue Modus muss explizit aktiviert werden, die Voreinstellung bleibt
       :spelling:ignore:`ucsschool/userlogon/windows/mode=netlogon`. Der

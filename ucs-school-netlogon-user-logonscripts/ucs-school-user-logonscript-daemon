@@ -28,6 +28,7 @@ from ldap.filter import filter_format
 import univention.uldap
 from ucsschool.netlogon import SqliteQueue
 from ucsschool.netlogon.desktop import (
+    SHORTCUTS_SCRIPT,
     WINDOWS_MODE_NETLOGON,
     WINDOWS_MODE_SHORTCUTS,
     DesktopArtifacts,
@@ -36,6 +37,7 @@ from ucsschool.netlogon.desktop import (
     parse_windows_mode,
     remove_disabled_links,
     select_drive_mappings,
+    vbs_master_warning,
 )
 from univention.config_registry import ConfigRegistry
 
@@ -135,14 +137,10 @@ class QueueHandler:
     def _mkdir(path):
         if not os.path.isdir(path):
             os.makedirs(path)
-        # copy the umc icon to the netlogon share, maybe there is a better way? ...
-        if not os.path.isfile(os.path.join(path, "univention-management-console.ico")):
-            shutil.copy(
-                "/usr/share/ucs-school-netlogon-user-logonscripts/univention-management-console.ico",
-                path,
-            )
-        if not os.path.isfile(os.path.join(path, "univention-portal.ico")):
-            shutil.copy("/usr/share/ucs-school-netlogon-user-logonscripts/univention-portal.ico", path)
+        # The postinst installs these only into the netlogon paths known at that time.
+        for name in (SHORTCUTS_SCRIPT, "univention-management-console.ico", "univention-portal.ico"):
+            if not os.path.isfile(os.path.join(path, name)):
+                shutil.copy(os.path.join("/usr/share/ucs-school-netlogon-user-logonscripts", name), path)
 
     def get_disabled_share_links(self):
         if not self._disabled_share_links:
@@ -351,14 +349,16 @@ class QueueHandler:
         return self.get_logon_template(self.template_paths["main"], str_replacements, no_icons)
 
     def generate_shares_shortcuts_snippet(self, links):
-        res = ""
-        for share, server in remove_disabled_links(links, self.get_disabled_share_links()).items():
-            res += 'CreateShareShortcut "{}","{}"\n'.format(server, share)
-        return res
+        return "".join(
+            'CreateShareShortcut "{}","{}"\n'.format(server, share)
+            for share, server in remove_disabled_links(links, self.get_disabled_share_links()).items()
+        )
 
     def is_teacher(self, dn):  # type: (str) -> bool
         try:
-            return bool(self.lo.search(base=dn, scope="base", filter=self.filterTeacher)[0])
+            return bool(
+                self.lo.search(base=dn, scope="base", filter=self.filterTeacher, attr=["1.1"])[0]
+            )
         except (ldap.NO_SUCH_OBJECT, IndexError):
             return False
 
@@ -425,6 +425,15 @@ class QueueHandler:
             with open(filepath, "w") as fp:
                 fp.write(script)
             os.chmod(filepath, 0o755)  # nosec
+
+    def write_desktop_shortcuts(self, dn, uid, links, mappings):
+        is_umc_user = self.create_teacher_umc_link and self.is_teacher(dn)
+        portal_link = self.portalLink if self.create_ucs_portal_link else None
+        url_links = get_url_links(self.umcLink if is_umc_user else None, portal_link)
+        share_links = remove_disabled_links(links, self.get_disabled_share_links())
+        drives = select_drive_mappings(mappings, Log) if self.create_drive_mappings else {}
+        for path in self.get_script_path():
+            self.desktop_artifacts.write(os.path.join(path, uid), share_links, url_links, drives)
 
     def get_group_memberships(self, dn):
         """Returns a frozenset of gidNumbers the specified user is member of."""
@@ -543,12 +552,7 @@ class QueueHandler:
 
         # create shortcuts for Windows systems
         if self.windows_mode == WINDOWS_MODE_SHORTCUTS:
-            is_umc_user = self.create_teacher_umc_link and self.is_teacher(dn)
-            url_links = get_url_links(self.umcLink if is_umc_user else None)
-            share_links = remove_disabled_links(links, self.get_disabled_share_links())
-            drives = select_drive_mappings(mappings, Log) if self.create_drive_mappings else {}
-            for path in self.get_script_path():
-                self.desktop_artifacts.write(os.path.join(path, uid), share_links, url_links, drives)
+            self.write_desktop_shortcuts(dn, uid, links, mappings)
         else:
             self.write_windows_link_skripts(dn, uid, links, mappings)
 
@@ -662,7 +666,7 @@ class QueueHandler:
         )
         self.umcLink = self.ucr.get(
             "ucsschool/userlogon/umclink/link",
-            "http://%s.%s/univention/management/" % (self.hostname, self.domainname),
+            "https://%s.%s/univention/management/" % (self.hostname, self.domainname),
         )
         self.portalLink = self.ucr.get(
             "ucsschool/userlogon/portallink/link", "https://%s.%s/" % (self.hostname, self.domainname)
@@ -700,6 +704,12 @@ class QueueHandler:
         )
         if mismatch:
             Log.warning(mismatch)
+        vbs_master = vbs_master_warning(
+            self.windows_mode,
+            self.ucr.get("ucsschool/import/set/netlogon/script/path", "ucs-school-logon.vbs"),
+        )
+        if vbs_master:
+            Log.warning(vbs_master)
         if (
             self.windows_mode == WINDOWS_MODE_SHORTCUTS
             and self.ucr.is_true("ucsschool/userlogon/mac")
