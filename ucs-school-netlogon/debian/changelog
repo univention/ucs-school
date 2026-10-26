@@ -4,6 +4,10 @@ ucs-school-netlogon (11.0.1) unstable; urgency=medium
     path against the netlogon share, so that it is found at all and its output
     reaches the log file, the way a .vbs script is already handled
     Issue univention/dev/education/ucsschool#1182
+  * feat: generate the main logon script as a batch script (.cmd) next to the
+    VBScript (.vbs), so that Windows clients whose script path names the batch
+    script log on without VBScript
+    Issue univention/dev/education/ucsschool#1182
 
  -- Jürn Brodersen <brodersen@univention.de>  Tue, 15 Sep 2026 16:45:00 +0200
 

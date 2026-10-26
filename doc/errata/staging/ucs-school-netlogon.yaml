@@ -16,6 +16,11 @@ bugs:
       was, which Windows could not find, and the output did not reach the log
       file.
       A :spelling:ignore:`*.vbs` script was already handled that way.
+
+      The main logon script is now generated as a batch script
+      (:spelling:ignore:`*.cmd`) next to the :spelling:ignore:`VBScript`
+      (:spelling:ignore:`*.vbs`), so that Windows clients whose script path
+      names the batch script log on without :spelling:ignore:`VBScript`.
     de: >
       Ein Anmeldeskript, das über
       :spelling:ignore:`ucsschool/netlogon/<Paketname>/script` als
@@ -26,3 +31,9 @@ bugs:
       nicht finden konnte, und die Ausgabe landete nicht in der
       Protokolldatei. Für ein
       :spelling:ignore:`*.vbs`-Skript war dies bereits der Fall.
+
+      Das Haupt-Anmeldeskript wird nun zusätzlich zum
+      :spelling:ignore:`VBScript` (:spelling:ignore:`*.vbs`) als Batch-Skript
+      (:spelling:ignore:`*.cmd`) erzeugt, sodass sich Windows-Clients, deren
+      Anmeldeskript das Batch-Skript ist, ohne :spelling:ignore:`VBScript`
+      anmelden.

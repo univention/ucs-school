@@ -23,8 +23,8 @@ Type=str
 Categories=ucsschool-netlogon
 
 [ucsschool/import/set/netlogon/script/path]
-Description[de]=Name des "Master" Logon Skript, dieses führt alle definierten Logon Skripte aus (default: ucs-school-logon.vbs)
-Description[en]=Name of the "Master" logon script that executes all defined logon scripts (default: ucs-school-logon.vbs)
+Description[de]=Name des "Master" Logon Skript, dieses führt alle definierten Logon Skripte aus. Unter dem Namen werden immer ein VBScript (.vbs) und ein Batch-Skript (.cmd) erzeugt, die Endung legt fest, welches der Import neuen Benutzern einträgt; ucsschool/netlogon/windowStyle gilt nur für das VBScript (default: ucs-school-logon.vbs)
+Description[en]=Name of the "Master" logon script that executes all defined logon scripts. Under this name, both a VBScript (.vbs) and a batch script (.cmd) are generated, the extension defines which one the import sets for new users; ucsschool/netlogon/windowStyle only applies to the VBScript (default: ucs-school-logon.vbs)
 Type=str
 Categories=ucsschool-netlogon
 

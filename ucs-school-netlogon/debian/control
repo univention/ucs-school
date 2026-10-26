@@ -6,6 +6,7 @@ Build-Depends:
  debhelper-compat (= 13),
  ucslint,
  univention-config-dev,
+ univention-unittests,
  univention-join-dev,
 Standards-Version: 3.8.2
 
