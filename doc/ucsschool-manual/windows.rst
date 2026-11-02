@@ -478,6 +478,25 @@ geänderten Ordnerumleitung angelegt werden, behalten im Explorer ihre Namen,
 zum Beispiel *Eigene Dateien*. Die Pfade auf dem Dateiserver sind in beiden
 Fällen dieselben.
 
+.. caution::
+
+   Die Gruppenrichtlinien gelten für die Benutzer der verknüpften OU an jedem
+   Windows-Client der Domäne. Setzen Sie in einer Multi-Server-Umgebung
+   :envvar:`ucsschool/userlogon/windows/mode` nicht auf allen Schulservern auf
+   ``shortcuts``, betrifft das Benutzer mehrerer Schulen, die sich an einem
+   Windows-Client einer anderen Schule anmelden:
+
+   * Ist die Gruppenrichtlinie mit der OU des Benutzers verknüpft und läuft der
+     Schulserver der anderen Schule im Netlogon-Modus, legen
+     Gruppenrichtlinie und Netlogon-Skript beide eine Verknüpfung *Meine
+     Dateien* an, und mit :envvar:`ucsschool/userlogon/myshares/enabled`
+     setzen beide die Ordner der persönlichen Dateien.
+
+   * Ist die Gruppenrichtlinie nicht mit der OU des Benutzers verknüpft und
+     läuft der Schulserver der anderen Schule mit ``shortcuts``, erhält der
+     Benutzer dort weder die Verknüpfung *Meine Dateien* noch die
+     Ordnerumleitung.
+
 Aktivieren Sie zusätzlich :menuselection:`Computerkonfiguration --> Richtlinien
 --> Administrative Vorlagen --> System --> Anmelden --> Beim Neustart des
 Computers und bei der Anmeldung immer auf das Netzwerk warten`. Ohne diese
