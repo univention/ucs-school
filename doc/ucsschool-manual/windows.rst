@@ -241,10 +241,25 @@ der Windows-Client bei der Anmeldung startet und das die übrigen
 Anmeldeskripte ausführt, durch das Batch-Skript :file:`ucs-school-logon.cmd`.
 |UCSUAS| legt beide Skripte in der *NETLOGON*-Freigabe ab. Welches ein
 Windows-Client startet, legt das Anmeldeskript des Benutzers fest. Der Import
-trägt das Batch-Skript bei neuen Benutzern ein. Bestehende Benutzer starten
-weiterhin das VBScript, bis Sie das Batch-Skript bei ihnen eintragen. Speichern
-Sie dazu das folgende Skript auf dem |UCSPRIMARYDN| als
-:file:`migrate-logon-script.py`:
+trägt das Batch-Skript bei neuen Benutzern ein.
+
+Die App :program:`UCS@school Kelvin REST API`
+(:ref:`school-setup-kelvin-rest-api`) liest die dritte Variable aus der
+Konfiguration ihres Containers. Setzen Sie die Variable dort ebenfalls und
+starten Sie die App neu, auf jedem System, auf dem die App installiert ist:
+
+.. code-block:: console
+
+   $ univention-app shell ucsschool-kelvin-rest-api \
+       ucr set ucsschool/import/set/netlogon/script/path=ucs-school-logon.cmd
+   $ univention-app restart ucsschool-kelvin-rest-api
+
+Sonst trägt die App bei neuen Benutzern und beim Schulwechsel eines Benutzers
+weiterhin das VBScript ein.
+
+Bestehende Benutzer starten weiterhin das VBScript, bis Sie das Batch-Skript bei
+ihnen eintragen. Speichern Sie dazu das folgende Skript auf dem |UCSPRIMARYDN|
+als :file:`migrate-logon-script.py`:
 
 .. code-block:: python
 
