@@ -23,11 +23,11 @@ class AdvisoriesDirective(SphinxDirective):
         todays_date = datetime.datetime(
             year=todays_date.year, month=todays_date.month, day=todays_date.day
         )
-        for file in (directory / "staging").iterdir():
+        for file in (directory / "staging").glob("*.yaml"):
             if file.is_file() and not file.name == "0template.yaml":
                 advisories[todays_date].append(yaml.safe_load(file.open()))
         release = self.state.document.settings.env.app.config.release
-        for file in (directory / "published").iterdir():
+        for file in (directory / "published").glob("*.yaml"):
             if file.is_file() and not file.name == "0template.yaml":
                 name_parts = file.name.split("-", 3)
                 data = yaml.safe_load(file.open())
