@@ -3,5 +3,54 @@
   "extends": [
     "local>univention/dev/tooling/ci-components//templates/renovate/default.json"
   ],
-  "commitBody": "Issue univention/dev/education/ucsschool#1569"
+  "commitBody": "Issue univention/dev/education/ucsschool#1569",
+  "dependencyDashboardLabels": [
+    "Maintenance",
+    "Team::ByteBenders"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The Veyon Windows installer that ucs-school-veyon-windows ships. Upstream tags are 'v4.11.4', the installer is 'veyon-4.11.4.0-win64-setup.exe', so the trailing '.0' stays outside the version. The update is not complete with this file: the installer has to be uploaded to large-build-files, and the sha512 in the Makefile and debian/changelog updated by hand.",
+      "managerFilePatterns": [
+        "/^ucs-school-veyon-windows/Makefile$/"
+      ],
+      "matchStrings": [
+        "veyon-(?<currentValue>\\d+\\.\\d+\\.\\d+)\\.0-win64-setup\\.exe"
+      ],
+      "depNameTemplate": "veyon/veyon",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "django-pam is vendored as a source tree, so its PKG-INFO holds the upstream version. Renovate only reports a new release; the source tree and debian/changelog have to be replaced by hand.",
+      "managerFilePatterns": [
+        "/^django-pam/PKG-INFO$/"
+      ],
+      "matchStrings": [
+        "\\nVersion: (?<currentValue>\\S+)\\n"
+      ],
+      "depNameTemplate": "django-pam",
+      "datasourceTemplate": "pypi"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The Veyon installer needs manual steps, so it gets a merge request of its own instead of joining the shared github-releases group.",
+      "matchDepNames": [
+        "veyon/veyon"
+      ],
+      "groupName": "Veyon Windows installer",
+      "groupSlug": "veyon-windows"
+    },
+    {
+      "description": "Vendored django-pam needs manual steps, so it gets a merge request of its own instead of joining the pypi group with the pre-commit hooks.",
+      "matchDepNames": [
+        "django-pam"
+      ],
+      "groupName": "django-pam",
+      "groupSlug": "django-pam"
+    }
+  ]
 }
