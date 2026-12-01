@@ -2,6 +2,12 @@
   "venvPath": ".",
   "pythonVersion": "3.11",
   "baselineFile": "./basedpyright-baseline.json",
+  "exclude": [
+    "**/node_modules",
+    "**/__pycache__",
+    "**/.*",
+    "**/conffiles"
+  ],
   "extraPaths": [
     "ucs-school-import-lusd/modules",
     "ucs-school-import/modules",
