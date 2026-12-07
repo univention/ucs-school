@@ -1,3 +1,12 @@
+ucs-test-ucsschool (8.0.70) unstable; urgency=medium
+
+  * Bug #60243: add 90_ucsschool/118_remove_ucsschool_role_options, which
+    checks that ucsschoolType is removed with the last UCS@school role option
+    of a user and kept while another role option is left.
+    Issue univention/dev/education/ucsschool#1592
+
+ -- Jan Gietzel <jan.gietzel@univention.de>  Mon, 07 Dec 2026 08:39:49 +0100
+
 ucs-test-ucsschool (8.0.69) unstable; urgency=medium
 
   * Bug #56873: add 90_ucsschool/290_netlogon_shortcuts_mode, which checks that
