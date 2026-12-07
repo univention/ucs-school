@@ -4,7 +4,7 @@ released:
 version: [0]
 scope: ucs_5.2-0-ucs-school-5.2
 src: ucs-school-import
-fix: 20.0.1
+fix: 20.0.2
 bugs:
   60101:
     en: >
@@ -15,3 +15,17 @@ bugs:
       Die Auftragsliste im UMC-Modul *Benutzerimport* schlug mit einem internen Serverfehler fehl,
       wenn während des Ladens Importaufträge gelöscht wurden,
       zum Beispiel durch das Aufräumen alter Aufträge nach Abschluss eines Imports.
+  60243:
+    en: >
+      Removing the last |UCSUAS| role option of a user,
+      for example in the UMC module *Users*,
+      failed with the LDAP error
+      :spelling:ignore:`Object class violation: instantiation of abstract objectClass 'ucsschoolType' not allowed`.
+      The object class :spelling:ignore:`ucsschoolType` is now removed together with the role option.
+    de: >
+      Das Entfernen der letzten |UCSUAS|-Rollenoption eines Benutzers,
+      zum Beispiel im UMC-Modul *Benutzer*,
+      schlug mit dem LDAP-Fehler
+      :spelling:ignore:`Object class violation: instantiation of abstract objectClass 'ucsschoolType' not allowed`
+      fehl.
+      Die Objektklasse :spelling:ignore:`ucsschoolType` wird nun zusammen mit der Rollenoption entfernt.

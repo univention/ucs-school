@@ -1,3 +1,14 @@
+ucs-school-import (20.0.2) unstable; urgency=medium
+
+  * fix: removing the last UCS@school role option of a user, for example in
+    the UMC module Users, no longer fails with an LDAP object class
+    violation; the object class ucsschoolType is now removed together with
+    the role option
+    Issue univention/dev/education/ucsschool#1592
+    Bug #60243
+
+ -- Jan Gietzel <jan.gietzel@univention.de>  Mon, 07 Dec 2026 08:45:27 +0100
+
 ucs-school-import (20.0.1) unstable; urgency=medium
 
   * fix: the Python client of the Import HTTP API no longer raises IndexError

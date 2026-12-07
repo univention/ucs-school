@@ -9,7 +9,7 @@
 ## joinscript api: bindpwdfile
 
 # shellcheck disable=SC2034
-VERSION=37
+VERSION=38
 
 # shellcheck source=/dev/null
 . /usr/share/univention-join/joinscripthelper.lib
@@ -338,6 +338,7 @@ univention-directory-manager settings/extended_attribute create "$@" --ignore_ex
     --append translationLongDescription='"fr_FR" "Liste nominative des unités organisationnelles des écoles auxquelles cet utilisateur ou cette utilisatice appartient."' \
     --set CLIName="school" \
     --set objectClass=ucsschoolType \
+    --set deleteObjectClass=1 \
     --set ldapMapping=ucsschoolSchool \
     --set syntax=ucsschoolSchools \
     --set mayChange=1 \
@@ -368,6 +369,7 @@ univention-directory-manager settings/extended_attribute create "$@" --ignore_ex
     --append translationLongDescription='"fr_FR" "Identifiant de la base de données externe depuis laquelle le compte d’utilisation a été importé."' \
     --set CLIName="ucsschoolSourceUID" \
     --set objectClass="ucsschoolType" \
+    --set deleteObjectClass=1 \
     --set ldapMapping="ucsschoolSourceUID" \
     --set syntax="string" \
     --set mayChange="1" \
@@ -398,6 +400,7 @@ univention-directory-manager settings/extended_attribute create "$@" --ignore_ex
     --append translationLongDescription='"fr_FR" "Clé primaire de la base de données externe depuis laquelle le compte d’utilisation a été importé."' \
     --set CLIName="ucsschoolRecordUID" \
     --set objectClass="ucsschoolType" \
+    --set deleteObjectClass=1 \
     --set ldapMapping="ucsschoolRecordUID" \
     --set syntax="string" \
     --set mayChange="1" \
@@ -428,6 +431,7 @@ univention-directory-manager settings/extended_attribute create "$@" --ignore_ex
     --append translationLongDescription='"fr_FR" "À la date spécifiée ici, ce compte d’utilisation sera définitivement supprimé de l’annuaire LDAP."' \
     --set CLIName="ucsschoolPurgeTimestamp" \
     --set objectClass="ucsschoolType" \
+    --set deleteObjectClass=1 \
     --set ldapMapping="ucsschoolPurgeTimestamp" \
     --set syntax="iso8601Date" \
     --set mayChange="1" \
@@ -459,6 +463,7 @@ univention-directory-manager settings/extended_attribute create "$@" --ignore_ex
     --append translationLongDescription='"fr_FR" "Rôle de l’objet UCS@school."' \
     --set CLIName="ucsschoolRole" \
     --set objectClass="ucsschoolType" \
+    --set deleteObjectClass=1 \
     --set ldapMapping="ucsschoolRole" \
     --set syntax="string" \
     --set mayChange="1" \
@@ -669,6 +674,15 @@ EOF
     univention-directory-manager settings/extended_attribute modify "$@" \
         --dn "cn=ucsschoolRoleUsers,cn=UCSschool,cn=custom attributes,cn=univention,$ldap_base" \
         --append options="ucsschoolLegalGuardian" || die
+fi
+
+if [ "$JS_LAST_EXECUTED_VERSION" -gt 0 ] && [ "$JS_LAST_EXECUTED_VERSION" -lt 38 ]; then
+    # OpenLDAP rejects the abstract ucsschoolType once the last role option removed its subclass
+    for attribute in ucsschoolSchool ucsschoolSourceUID ucsschoolRecordUID ucsschoolPurgeTimestamp ucsschoolRoleUsers; do
+        univention-directory-manager settings/extended_attribute modify "$@" \
+            --dn "cn=$attribute,cn=UCSschool,cn=custom attributes,cn=univention,$ldap_base" \
+            --set deleteObjectClass=1 || die
+    done
 fi
 
 stop_udm_cli_server
