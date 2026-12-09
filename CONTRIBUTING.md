@@ -1,48 +1,72 @@
 # Contributing to Univention
 
-:+1: :tada: Hello, we are happy that you want to contribute to UCS@school! :tada: :+1:
+:+1: :tada: Hello,
+we are happy that you want to contribute to UCS@school! :tada: :+1:
 
-Before you start please read the following guidelines about contributing to the packages of UCS@school.
+Before you start,
+read the following guidelines about contributing to the UCS@school packages.
 
-## Pull Requests
+## Pull requests
 
-We appreciate every pull request which enhances the software or the documentation.
+We appreciate every pull request
+that improves the software or the documentation.
 
-There are some requirements for submitting a Pull Request:
+A pull request must meet the following requirements:
 
-* You need to sign the [Contributor License Agreements](https://www.univention.com/about-us/open-source/contributor-agreement/). This can be done either by sending us a facsimile or digitally by filling out the form which is send to you after submitting the Pull Request.
+* Sign the [Contributor License Agreements](https://www.univention.com/about-us/open-source/contributor-agreement/).
+  You can sign them either by sending us a fax,
+  or digitally by filling out the form that you receive
+  after you submit the pull request.
 
-* Please create an issue in the [bugzilla bug tracker](https://forge.univention.org/bugzilla/enter_bug.cgi). Changes in the documentation don't necessarily need an issue.
+* Create an issue in the [Bugzilla bug tracker](https://forge.univention.org/bugzilla/enter_bug.cgi).
+  Changes in the documentation don't necessarily need an issue.
 
-* Either the bug report or the pull request have to describe the problem and changes as exact as possible.
+* Either the bug report or the pull request
+  must describe the problem and the changes as exactly as possible.
 
-* All commit messages should contain the bug number in the format `Bug #12345`.
+* All commit messages must contain the bug number in the format `Bug #12345`.
 
-* The changes should be done in the current default branch, we are releasing changes only for [recent maintained UCS versions](https://help.univention.com/t/maintenance-cycle-for-ucs/21843).
+* Make the changes in the current default branch.
+  We release changes only for [maintained UCS versions](https://help.univention.com/t/maintenance-cycle-for-ucs/21843).
 
-* Don't provide security fixes for issues which need to remain secret. Instead a patch can be submitted in [bugzilla bug tracker](https://forge.univention.org/bugzilla/enter_bug.cgi) which has the flag `univentionstaff` enabled.
+* Don't provide security fixes for issues that need to remain secret.
+  Instead, submit a patch in a bug report in the
+  [Bugzilla bug tracker](https://forge.univention.org/bugzilla/enter_bug.cgi)
+  that has the `univentionstaff` flag enabled.
 
-## Code of Conduct
+## Code of conduct
 
-Please accept, that we can't approve every pull request immediately. We have to do certain things before a patch can go into Univention products:
-* **Check for side effects**: Changes might introduce regressions or break behavior for other existing customers.
-* **Adjust the documentation**
-* **Consider security or usability aspects**
-* **Prioritize against other tasks**: We are working on many topics, sometimes other things are more urgent.
-* **Release management**: We need to decide which UCS release fits best.
+We can't approve every pull request immediately.
+Before a patch can go into Univention products,
+we have to do the following tasks:
 
-You have influence on the time we take:
+* **Check for side effects**:
+  Changes might introduce regressions
+  or break behavior for other existing customers.
+* **Adjust the documentation**.
+* **Consider security or usability aspects**.
+* **Prioritize against other tasks**:
+  We work on many topics, and sometimes other things are more urgent.
+* **Plan the release**: We need to decide which UCS release fits best.
 
-* **Be open and friendly**
-* **Be patient**
-* **Be agreeable**: Sometimes, we have another opinion.
-* **Use English language**: Our preferred language is English. This makes it easier for all contributors to understand each other.
-* **Provide relevant details**: Describe your environment and the problem, how it can be reproduced and how it was solved.
-* **Think about other users**: Is the feature helpful for many users? Or is the change customer specific. Might there be a better solution which uses or provides an API?
-* **Stick to the Style guide**
+You can influence how long this takes:
 
-## Styleguide
+* **Be open and friendly**.
+* **Be patient**.
+* **Be agreeable**: Sometimes we have a different opinion.
+* **Use English**: Our preferred language is English.
+  English makes it easier for all contributors to understand each other.
+* **Provide relevant details**:
+  Describe your environment, the problem, how to reproduce it,
+  and how you solved it.
+* **Think about other users**:
+  Is the feature helpful for many users, or is the change customer specific?
+  Might there be a better solution that uses or provides an API?
+* **Follow the [style guide](#style-guide)**.
 
-For python code we are using the [black formatter](https://github.com/psf/black).
+## Style guide
 
-We don't have style conventions for other programming languages, but we advise to keep it simple, clean and readable.
+For Python code, we use the [Black formatter](https://github.com/psf/black).
+
+We don't have style conventions for other programming languages,
+but we advise you to keep your code simple, clean, and readable.

@@ -1,11 +1,12 @@
+<!-- pyml disable-next-line first-line-heading -->
 Thank you for providing a pull request!
 
-## Please make sure you considered the following things
+## Checklist
 
 - [ ] I read the [contribution guidelines](./CONTRIBUTING.md).
-- [ ] I read the [code of conduct](./CODE_OF_CONDUCT).
+- [ ] I read the [Code of Conduct](./CODE_OF_CONDUCT.md).
 - [ ] I created a bug report in the [Univention Bugzilla](https://forge.univention.org/bugzilla/index.cgi).
-- [ ] I will add a bugzilla comment about this pull request.
+- [ ] I will add a comment about this pull request to the bug report in Bugzilla.
 
 ## Link to the issue in Bugzilla
 
@@ -13,12 +14,12 @@ https://forge.univention.org/bugzilla/show_bug.cgi?id=
 
 ## Description of the changes
 
-Please describe the changes with a few sentences.
+Describe the changes in a few sentences.
 
-* **What kind of change does this PR introduce?** (Bugfix, feature, documentation update, cleanup, security issue, performance enhancement)
-* **How can we reproduce the issue?** (Which environment? Is there a test case? Which commands need to be executed? Which UMC modules are involed?)
-* **To which UCS and UCS@school version does the issue apply?**
-* **Please list relevant screenshots, error messages, logs or tracebacks** (If not already in the bugzilla)
-* **Are there any breaking or API changes?** (if so, please describe them)
-* **Are there changes in the documentation necessary?**
-* **Are there descriptions for newly introduced UCR variables?**
+- **What kind of change does this pull request introduce?** (bug fix, feature, documentation update, cleanup, security fix, or performance improvement)
+- **How can we reproduce the issue?** (Which environment? Is there a test case? Which commands do we need to run? Which Univention Management Console modules are involved?)
+- **To which UCS and UCS@school versions does the issue apply?**
+- **Which screenshots, error messages, logs, or tracebacks are relevant?** (if they aren't in the bug report yet)
+- **Are there any breaking changes or API changes?** (If so, describe them.)
+- **Are changes to the documentation necessary?**
+- **Are there descriptions for the Univention Configuration Registry variables that the change introduces?**
