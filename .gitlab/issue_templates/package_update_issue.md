@@ -29,13 +29,16 @@ UCS@school {{ version }} has to be released...
 
 See [README_Erratum.md](https://git.knut.univention.de/univention/dev/education/ucsschool/-/blob/5.2/doc/devel/README_Erratum.md) for details on each step.
 
-- Pre-Release Preparation
+- Pre-release preparation
   - [ ] Prepare a VM for testing
   - [ ] Verify you can do an errata release, not a full release
   - [ ] Verify Jenkins tests
   - [ ] Verify the advisories in `doc/errata/staging/` are correct and complete
-- [ ] Trigger the errata release by pushing a `release-<version>-errataN` tag (uploads packages into the existing app version in the test App Center)
-- [ ] Publish to production App Center (trigger the `do_release` job; announcement email + chat message are then sent automatically)
+- [ ] Trigger the errata release by pushing a `release-<version>-errataN` tag
+  (uploads packages into the existing app version in the test App Center)
+- [ ] Publish to the production App Center
+  (trigger the `do_release` job;
+  the announcement email and chat message are then sent automatically)
 - [ ] Publish changelog and manual
 - [ ] Review and merge the automatic "move advisories to published" merge request
 - [ ] Close the released Bugzilla bugs
@@ -43,7 +46,9 @@ See [README_Erratum.md](https://git.knut.univention.de/univention/dev/education/
 
 ## Guidelines
 
-How an issue is finished is defined in the [Definition of done](https://univention.gitpages.knut.univention.de/dev/internal/dev-handbook/dev-workflow/dod.html). Always adhere to our [general review guidelines](https://univention.gitpages.knut.univention.de/dev/internal/dev-handbook/dev-workflow/review.html) and the [UCS@school specific guidelines](https://univention.gitpages.knut.univention.de/dev/internal/dev-handbook/dev-workflow/review.html#qa-of-ucs-school-bugs).
+How an issue is finished is defined in the [Definition of done](https://univention.gitpages.knut.univention.de/dev/internal/dev-handbook/dev-workflow/dod.html).
+Always adhere to our [general review guidelines](https://univention.gitpages.knut.univention.de/dev/internal/dev-handbook/dev-workflow/review.html)
+and the [UCS@school specific guidelines](https://univention.gitpages.knut.univention.de/dev/internal/dev-handbook/dev-workflow/review.html#qa-of-ucs-school-bugs).
 
 /label ~"Team::ByteBenders"
 

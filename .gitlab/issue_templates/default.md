@@ -15,20 +15,22 @@ SPDX-License-Identifier: AGPL-3.0-only
 - Univention GmbH (424)
 - Development: UCS@school Development (22605)
 
-
 ## Context/description
 
-A little context to the issue. Where does the task come from, what is needed for implementation. Everything which is important but doesn't fit the user story syntax can be written down here.
+A little context for the issue.
+Where does the task come from, and what is needed for implementation?
+Everything that is important but doesn't fit the user story syntax can be written down here.
 
-A user story should be self-contained and provide value when shipped. It should also contain a "single source of truth".
+A user story should be self-contained and provide value when shipped.
+It should also contain a "single source of truth".
 
-Additional points:
+Consider the following additional points:
 
-- If possible, list implementation constraints here (e.g. after a refinement)
-- Separation to other user stories
+- If possible, list implementation constraints here (for example, after a refinement)
+- Separation from other user stories
 - Desired artifacts (package, documentation, release, etc.)
 - Specific requirements regarding documentation if required
-- For UI-heavy stories: Mockups, wireframes, storyboards, etc.
+- For UI-heavy stories: mockups, wireframes, storyboards, etc.
 
 ## Acceptance criteria
 

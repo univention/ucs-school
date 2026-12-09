@@ -3,14 +3,14 @@
 # Direct download URL http://sourceforge.net/projects/plantuml/files/plantuml.jar/download
 
 FORMATS := png svg
-INPUT := import-pyhooks.md
+INPUT := import-pyhooks.puml
 
 all: $(foreach i,$(INPUT),$(foreach f,$(FORMATS), $(addsuffix .$f,$(basename $i))))
 
-%.png: %.md
+%.png: %.puml
 	DISPLAY= java -jar plantuml.jar -nbthread auto -failfast2 -tpng $<
 
-%.svg: %.md
+%.svg: %.puml
 	DISPLAY= java -jar plantuml.jar -nbthread auto -failfast2 -tsvg $<
 
 clean:

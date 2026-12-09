@@ -19,7 +19,7 @@ note over PreReadPyHook: pre_read():\nCalled before reading the CSV file\n(confi
 PreReadPyHook -> "ucs-school-user-import"
 
 note over "ucs-school-user-import": Load CSV file
-note over "ucs-school-user-import": Trim leading/trailing whitespace
+note over "ucs-school-user-import": Trim leading and trailing whitespace
 
 "ucs-school-user-import" -> PostReadPyHook
 note over PostReadPyHook: entry_read():\nAdjust or skip data record directly after reading it. Executed after each entry.\n(lo+logger available)
@@ -33,7 +33,7 @@ PostReadPyHook -> "ucs-school-user-import"
 note over FormatPyHook: patch_fields_$ROLE():\nAdjust fields TEMPORARILY for evaluating\ncorresponding scheme
 FormatPyHook -> "ucs-school-user-import"
 
-note over "ucs-school-user-import": Evaluate field schemata by using data\nfrom FormatPyHooks (e.g. make_username)
+note over "ucs-school-user-import": Evaluate field schemata by using data\nfrom FormatPyHooks (for example, make_username)
 
 alt "user is about to be created"
 
@@ -71,7 +71,7 @@ else "user is about to be deactivated and marked for purging"
     note over UserPyHook: post_modify(user):\nPerform required manual actions in LDAP or somewhere else\n(lo+logger available)
     UserPyHook -> "ucs-school-user-import"
 
-else "user is about to be moved/renamed in LDAP"
+else "user is about to be moved or renamed in LDAP"
 
     "ucs-school-user-import" -> UserPyHook
     note over UserPyHook: pre_move(user):\nAdjust fields and UDM properties in <user> as desired\n(lo+logger available)
@@ -100,7 +100,7 @@ end
 "ucs-school-user-import" -> User: Show results
 
 "ucs-school-user-import" -> ResultPyHook
-note over ResultPyHook: user_result(user_import):\nHook has access to import results and\ncan e.g. send mails in case of import errors.
+note over ResultPyHook: user_result(user_import):\nHook has access to import results and\ncan, for example, send emails in case of import errors.
 ResultPyHook -> "ucs-school-user-import"
 
 @enduml

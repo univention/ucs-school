@@ -91,11 +91,6 @@ repos:
     rev: v0.9.32
     hooks:
       - id: pymarkdown
-        # TODO: clean those up:
-        exclude: "^doc/devel/README.*.md$\
-          |^ucs-school-import/.*.md$\
-          |^.gitlab/issue_templates/default.md$\
-          "
         args:
           - --disable-rules
           - MD013,MD024,MD034
