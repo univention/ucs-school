@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 # UCS@school
 
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 Welcome to the Git mirror of UCS@school.
 [UCS@school](https://www.univention.com/products/ucsschool/)
@@ -45,7 +45,7 @@ see the [Univention support offerings](https://www.univention.com/download-and-s
 Read the [contributing guide](./CONTRIBUTING.md)
 to learn about the UCS@school development process
 and how to propose bug fixes and improvements.
-The [Code of Conduct](./CONTRIBUTING.md#code-of-conduct)
+The [Code of Conduct](./CODE_OF_CONDUCT.md)
 contains guidelines that we expect project participants to follow.
 
 For information about development in this repository,

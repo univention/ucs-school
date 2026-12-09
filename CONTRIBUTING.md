@@ -1,10 +1,26 @@
-# Contributing to Univention
+# Contributing to UCS@school
 
 :+1: :tada: Hello,
 we are happy that you want to contribute to UCS@school! :tada: :+1:
 
 Before you start,
 read the following guidelines about contributing to the UCS@school packages.
+
+## Report bugs and suggest improvements
+
+Univention appreciates bug reports, improvement proposals, and pull requests.
+
+You can create a bug report or an improvement suggestion
+here in the [ucsschool repository](https://github.com/univention/ucs-school/issues).
+Univention might then move the issue to the repository where it belongs.
+
+Alternatively, create an issue in the GitHub repository of the respective component:
+
+* [Apple School Manager Connector](https://github.com/univention/apple-school-manager/issues)
+* [ID Connector](https://github.com/univention/ucsschool-id-connector/issues)
+* [Kelvin REST API](https://github.com/univention/ucsschool-kelvin-rest-api/issues)
+* [Kelvin REST API Python Client](https://github.com/univention/kelvin-rest-api-client/issues)
+* [School Accounts Module](https://github.com/univention/school-accounts/issues)
 
 ## Pull requests
 
@@ -18,13 +34,23 @@ A pull request must meet the following requirements:
   or digitally by filling out the form that you receive
   after you submit the pull request.
 
-* Create an issue in the [Bugzilla bug tracker](https://forge.univention.org/bugzilla/enter_bug.cgi).
-  Changes in the documentation don't necessarily need an issue.
+* Create an issue in a bug tracker (see [Report bugs and suggest improvements](#report-bugs-and-suggest-improvements)).
+  Changes to the documentation don't need an issue.
 
-* Either the bug report or the pull request
+* Either the issue or the pull request
   must describe the problem and the changes as exactly as possible.
 
-* All commit messages must contain the bug number in the format `Bug #12345`.
+* Write commit messages in the [Conventional Commits](https://www.conventionalcommits.org/) format.
+  The `conventional-pre-commit` hook in `.pre-commit-config.yaml` checks the format.
+  Name the issue in the message footer,
+  as `Bug #12345` (Bugzilla) or `Issue univention/ucs-school#123` (GitHub).
+  The following example shows a commit message for a GitHub issue:
+
+  ```text
+  fix(import): keep the school class when moving a user to another school
+
+  Issue univention/ucs-school#123
+  ```
 
 * Make the changes in the current default branch.
   We release changes only for [maintained UCS versions](https://help.univention.com/t/maintenance-cycle-for-ucs/21843).
@@ -33,40 +59,18 @@ A pull request must meet the following requirements:
   Instead, submit a patch in a bug report in the
   [Bugzilla bug tracker](https://forge.univention.org/bugzilla/enter_bug.cgi)
   that has the `univentionstaff` flag enabled.
+  Don't create GitHub issues for them, because GitHub issues are public.
 
 ## Code of conduct
 
-We can't approve every pull request immediately.
-Before a patch can go into Univention products,
-we have to do the following tasks:
-
-* **Check for side effects**:
-  Changes might introduce regressions
-  or break behavior for other existing customers.
-* **Adjust the documentation**.
-* **Consider security or usability aspects**.
-* **Prioritize against other tasks**:
-  We work on many topics, and sometimes other things are more urgent.
-* **Plan the release**: We need to decide which UCS release fits best.
-
-You can influence how long this takes:
-
-* **Be open and friendly**.
-* **Be patient**.
-* **Be agreeable**: Sometimes we have a different opinion.
-* **Use English**: Our preferred language is English.
-  English makes it easier for all contributors to understand each other.
-* **Provide relevant details**:
-  Describe your environment, the problem, how to reproduce it,
-  and how you solved it.
-* **Think about other users**:
-  Is the feature helpful for many users, or is the change customer specific?
-  Might there be a better solution that uses or provides an API?
-* **Follow the [style guide](#style-guide)**.
+Read the [Code of Conduct](./CODE_OF_CONDUCT.md).
+It explains what we do before we approve a pull request,
+and how you can influence how long that takes.
 
 ## Style guide
 
-For Python code, we use the [Black formatter](https://github.com/psf/black).
+Format and style are checked by [pre-commit](https://pre-commit.com/) hooks.
+Install and use them when creating pull requests.
 
-We don't have style conventions for other programming languages,
-but we advise you to keep your code simple, clean, and readable.
+Where no hook checks the style,
+keep your code simple, clean, and readable.
