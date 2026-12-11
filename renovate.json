@@ -35,6 +35,7 @@
       "datasourceTemplate": "pypi"
     }
   ],
+  "ignorePaths": [],
   "packageRules": [
     {
       "description": "The Veyon installer needs manual steps, so it gets a merge request of its own instead of joining the shared github-releases group.",
