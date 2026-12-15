@@ -40,7 +40,7 @@ except KeyError:
     sys.exit(2)
 
 apt_pkg.init()
-ret = apt_pkg.version_compare(app.version, master_version) > 0
+ret = apt_pkg.version_compare(str(app.version), master_version) > 0
 
 if "-v" in sys.argv:
     print('Version of app "{}" on this host: "{}"'.format(app_name, app.version))

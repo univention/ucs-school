@@ -6,7 +6,9 @@
     "**/node_modules",
     "**/__pycache__",
     "**/.*",
-    "**/conffiles"
+    "**/conffiles",
+    "django-pam",
+    "venv"
   ],
   "extraPaths": [
     "ucs-school-import-lusd/modules",

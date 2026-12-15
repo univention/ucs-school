@@ -43,6 +43,7 @@ def create_demoportal_module():
     module_name = os.path.basename(SCRIPT_PATH)[:-3]
 
     spec = importlib.util.spec_from_file_location(module_name, SCRIPT_PATH)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 

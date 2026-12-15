@@ -15,6 +15,8 @@ from importlib.util import module_from_spec, spec_from_file_location
 settings_path = "/etc/ucsschool-import/settings.py"
 
 spec = spec_from_file_location("settings", settings_path)
+if spec is None or spec.loader is None:
+    raise ImportError(f"Cannot load the settings from {settings_path!r}")
 res = module_from_spec(spec)
 spec.loader.exec_module(res)
 
