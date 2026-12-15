@@ -15,8 +15,6 @@ from __future__ import print_function
 import os
 import time
 
-import six
-
 import univention.testing.strings as uts
 import univention.testing.ucr as ucr_test
 from univention.testing import utils
@@ -112,11 +110,6 @@ class Distribution(object):
 
     @property
     def files_encoded(self):
-        if six.PY2:
-            return [
-                file_name.decode(encoding).encode("UTF-8")
-                for file_name, encoding in self.filename_encodings
-            ]
         return [
             file_name.decode(encoding) if isinstance(file_name, bytes) else file_name
             for file_name, encoding in self.filename_encodings
