@@ -14,7 +14,8 @@ Source packages given with ``--ignore`` are skipped.
 No package of the checkout may go backwards either: its version must be at least
 the one in the latest released app version in the production App Center. For a
 release tag that is the latest version up to the one being released, so an errata
-is compared with the app version it updates.
+is compared with the app version it updates. Before the first release for a UCS
+version there is nothing to compare with, and only the component is checked.
 
 In CI the component is ``$APP_COMPONENT_ID`` and the app version is ``$APP_VERSION``,
 both from ``create_app_version``. Run it locally against any component::
@@ -70,7 +71,7 @@ def component_packages(url: str) -> Dict[str, List[str]]:
     return available
 
 
-def released_component(ucs_version: str, app_version: str) -> Tuple[str, str]:
+def released_component(ucs_version: str, app_version: str) -> Optional[Tuple[str, str]]:
     """Return component id and version of the latest released app version up to ``app_version``."""
     limit: Optional[int] = None
     match = VERSION_RE.match(app_version or "")
@@ -97,7 +98,7 @@ def released_component(ucs_version: str, app_version: str) -> Tuple[str, str]:
         if latest is None or latest[0] < school:
             latest = (school, component_id, version)
     if latest is None:
-        raise SystemExit(f"No released {APP_ID} version for UCS {ucs_version} found")
+        return None
     return latest[1], latest[2]
 
 
@@ -130,19 +131,23 @@ def main() -> int:
         found = max(versions, key=_VersionKey) if versions else "<missing>"
         problems.append(f"  {package:<50} {found:<12} expected {version}  ({srcdir})")
 
-    released_id, released_version = released_component(args.ucs_version, args.app_version)
-    released_url = RELEASED_REPO_URL.format(ucs=args.ucs_version, component=released_id)
-    print(f"Comparing with released {released_version}: {released_url}")
-    released = component_packages(released_url)
-
     backwards = []
-    for package, (version, srcdir) in sorted(expected_packages(args.root, []).items()):
-        versions = released.get(package)
-        if not versions:
-            continue
-        found = max(versions, key=_VersionKey)
-        if version_compare(version, found) < 0:
-            backwards.append(f"  {package:<50} {version:<12} released {found}  ({srcdir})")
+    released_version = None
+    released_app = released_component(args.ucs_version, args.app_version)
+    if released_app is None:
+        print(f"No released {APP_ID} version for UCS {args.ucs_version} found, nothing to compare with")
+    else:
+        released_id, released_version = released_app
+        released_url = RELEASED_REPO_URL.format(ucs=args.ucs_version, component=released_id)
+        print(f"Comparing with released {released_version}: {released_url}")
+        released = component_packages(released_url)
+        for package, (version, srcdir) in sorted(expected_packages(args.root, []).items()):
+            versions = released.get(package)
+            if not versions:
+                continue
+            found = max(versions, key=_VersionKey)
+            if version_compare(version, found) < 0:
+                backwards.append(f"  {package:<50} {version:<12} released {found}  ({srcdir})")
 
     if problems:
         print(f"{len(problems)} package(s) missing or outdated in {args.component}:")
