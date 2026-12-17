@@ -654,7 +654,7 @@ class UCSTestSchool(object):
 
         # create random OU name
         if not ou_name:
-            ou_name = "testou{}".format(random.randint(1000, 9999))
+            ou_name = self._random_unused_ou_name()
 
         # remember OU name for cleanup
         if not use_cache:
@@ -807,7 +807,7 @@ class UCSTestSchool(object):
                 self.cleanup_ou(ou_name)
 
     def cloned_ou(self, ou_name=None):  # type: (Optional[str]) -> Tuple[str, str]
-        ou_name = ou_name or "testou{}".format(random.randint(1000, 9999))
+        ou_name = ou_name or self._random_unused_ou_name()
         assert ou_name not in self._cleanup_ou_names
         current_template_name = self._current_test_ou_template_name()
         logger.info("*** Current OU template name: %r", current_template_name)
@@ -820,6 +820,12 @@ class UCSTestSchool(object):
         self._cleanup_ou_names.add(ou_name)
         self.ou_cloner.clone_ou(template_name, ou_name)
         return ou_name, "ou={},{}".format(ou_name, self.ucr["ldap/base"])
+
+    def _random_unused_ou_name(self) -> str:
+        while True:
+            ou_name = "testou{}".format(random.randint(1000, 9999))
+            if not self.lo.get(self.get_ou_base_dn(ou_name)):
+                return ou_name
 
     def get_district(self, ou_name):
         try:

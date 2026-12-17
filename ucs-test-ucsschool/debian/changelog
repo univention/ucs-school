@@ -1,3 +1,10 @@
+ucs-test-ucsschool (8.0.71) unstable; urgency=medium
+
+  * Bug #59576: create_ou() no longer picks a random OU name that already
+    exists, so a test cannot take over and remove a cached test OU.
+
+ -- Jürn Brodersen <brodersen@univention.de>  Thu, 17 Dec 2026 11:32:45 +0100
+
 ucs-test-ucsschool (8.0.70) unstable; urgency=medium
 
   * Bug #60243: add 90_ucsschool/118_remove_ucsschool_role_options, which
